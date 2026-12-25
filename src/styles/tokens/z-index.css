@@ -1,0 +1,7 @@
+:root {
+  --z-base: 0;
+  --z-header: 4;
+  --z-sidebar: 5;
+  --z-dropdown: 6;
+  --z-tooltip: 7;
+}

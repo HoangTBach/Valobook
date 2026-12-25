@@ -1,0 +1,16 @@
+:root {
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-quick: 140ms;
+  --motion-dropdown: 180ms;
+  --motion-sidebar: 280ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+    animation-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

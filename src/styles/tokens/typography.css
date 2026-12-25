@@ -1,0 +1,17 @@
+:root {
+  --font-body: VBInter, Arial, sans-serif;
+  --font-display: VBBarlow, Arial, sans-serif;
+  --font-caption: 11px;
+  --font-small: 12px;
+  --font-search: 13px;
+  --font-body-size: 14px;
+  --font-heading: 30px;
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-strong: 600;
+  --weight-bold: 700;
+  --text-search: var(--weight-normal) var(--font-search)/18px var(--font-body);
+  --text-shortcut: var(--weight-medium) var(--font-caption)/16px
+    var(--font-body);
+  --text-body: var(--weight-medium) var(--font-body-size)/20px var(--font-body);
+}
