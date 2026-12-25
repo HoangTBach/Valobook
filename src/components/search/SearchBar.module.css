@@ -1,0 +1,81 @@
+.search {
+  position: relative;
+  flex: 0 1 var(--search-width);
+  width: var(--search-width);
+  min-width: 0;
+}
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  height: var(--search-height);
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-9);
+  border: 1px solid var(--color-search-border);
+  background: var(--color-search-bg);
+  color: var(--color-search-hint);
+  cursor: text;
+  transition: border-color var(--motion-dropdown) var(--ease);
+}
+.field:hover {
+  border-color: var(--color-border-hover);
+}
+.search[data-open="true"] .field,
+.field:focus-within {
+  border-color: var(--color-focus);
+}
+.field > span:first-child {
+  width: var(--search-icon) !important;
+  height: var(--search-icon) !important;
+}
+.field input {
+  width: 0;
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text-primary);
+  height: 100%;
+  font: var(--text-search);
+  outline: none;
+  caret-color: var(--color-on-active);
+}
+.field input::placeholder {
+  color: var(--color-search-hint);
+  opacity: 1;
+}
+.field kbd {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--search-shortcut-width);
+  height: var(--search-shortcut-height);
+  font: var(--text-shortcut);
+  border-radius: var(--radius-5);
+  background: var(--color-bg-hover);
+  color: var(--color-text-secondary);
+}
+.field button {
+  display: grid;
+  place-items: center;
+  color: var(--color-text-secondary);
+  width: var(--space-24);
+  height: var(--space-24);
+  border-radius: var(--radius-6);
+}
+.field button:hover {
+  background: var(--color-bg-hover);
+}
+@media (max-width: 640px) {
+  .search {
+    flex: 1;
+    width: 100%;
+  }
+  .field kbd {
+    display: none;
+  }
+  .field input {
+    font-size: 16px;
+  }
+  .field input::placeholder {
+    font: var(--text-search);
+  }
+}
