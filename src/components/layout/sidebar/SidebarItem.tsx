@@ -20,16 +20,14 @@ export default function SidebarItem({
   count,
   onSelect,
 }: Props) {
-  const detail =
-    count === undefined ? label : label + " · " + count + " lineup";
   return (
     <Link
       href={href}
       prefetch={false}
       onClick={onSelect}
       className={image ? s.pin : s.link}
-      aria-label={detail}
-      data-tip={detail}
+      aria-label={label}
+      data-tip={label}
       aria-current={active ? "page" : undefined}
     >
       {image ? (
@@ -38,7 +36,11 @@ export default function SidebarItem({
         icon && <Icon name={icon} />
       )}
       <span className={s.label}>{label}</span>
-      {count !== undefined && <span className={s.count}>{count}</span>}
+      {count !== undefined && (
+        <span aria-live="polite" className={s.count}>
+          {count}
+        </span>
+      )}
     </Link>
   );
 }

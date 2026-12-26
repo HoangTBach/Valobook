@@ -1,4 +1,7 @@
 :root {
+  --color-media: #080d17;
+  --color-hint: #757f92;
+  --color-white: #fff;
   --color-bg-primary: #0d1017;
   --color-bg-secondary: #121620;
   --color-bg-surface: #191e29;
@@ -13,6 +16,8 @@
   --color-active: #39212d;
   --color-on-active: #ff7886;
   --color-success: #5be2c0;
+  --color-defense-active: #153531;
+  --color-defense-border: #327b6a;
   --color-focus: #e96576;
   --color-overlay: #04070eb0;
   --color-search-bg: var(--color-bg-primary);

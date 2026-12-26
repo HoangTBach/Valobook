@@ -1,5 +1,4 @@
 import { routes } from "./routes";
-export const savedCount = 4; // Số lượng mẫu của mục Đã lưu
 export const profile = {
   name: "JIW",
   role: "Quản trị viên",
@@ -17,11 +16,8 @@ export const personal = [
 ] as const;
 export const menu = [...library, ...personal];
 export type MenuItem = (typeof menu)[number];
+// Chỉ đánh dấu mục hiện tại khi trang đã được triển khai.
 export function sectionFor(path: string) {
-  return (
-    menu.find(
-      (m) =>
-        m.path === path || (m.path !== "/" && path.startsWith(m.path + "/")),
-    ) ?? (path.startsWith("/lineups/") ? library[0] : undefined)
-  );
+  if (path === routes.home) return library[0];
+  if (path === routes.saved) return personal[0];
 }

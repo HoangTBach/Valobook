@@ -219,3 +219,24 @@
     display: none;
   }
 }
+.submit {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--color-text-primary);
+  border-bottom: 1px solid var(--color-border);
+}
+.submit:hover {
+  background: var(--color-bg-hover);
+}
+.submit kbd {
+  margin-left: auto;
+  font: var(--text-shortcut);
+  color: var(--color-text-muted);
+  background: var(--color-bg-hover);
+  border-radius: 5px;
+  padding: 2px 6px;
+}

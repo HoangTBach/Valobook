@@ -1,10 +1,11 @@
 import Image from "next/image";
-import Link from "next/link";
+import { useProfile } from "@/hooks/useProfile";
 import { useState, useRef, useEffect } from "react";
-import { profile, personal } from "@/constants/navigation";
+import { profile } from "@/constants/navigation";
 import Icon from "@/components/ui/Icon";
 import s from "./Sidebar.module.css";
 export default function UserMenu({ onSelect }: { onSelect?: () => void }) {
+  const { active, signIn, signOut } = useProfile();
   const [open, setOpen] = useState(false);
   const account = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -20,6 +21,24 @@ export default function UserMenu({ onSelect }: { onSelect?: () => void }) {
       document.removeEventListener("focusin", outside);
     };
   }, [open]);
+  if (!active)
+    return (
+      <div className={s.account}>
+        <button
+          type="button"
+          className={s.link}
+          aria-label="Đăng nhập"
+          title="Đăng nhập bằng tài khoản mẫu"
+          onClick={() => {
+            signIn();
+            onSelect?.();
+          }}
+        >
+          <Icon name="agents" />
+          <span className={s.label}>Đăng nhập</span>
+        </button>
+      </div>
+    );
   return (
     <div
       ref={account}
@@ -37,6 +56,7 @@ export default function UserMenu({ onSelect }: { onSelect?: () => void }) {
         ref={trigger}
         className={s.profile}
         aria-expanded={open}
+        aria-controls="vb-profile"
         aria-label={"Tài khoản " + profile.name}
         onClick={() => setOpen(!open)}
       >
@@ -53,26 +73,29 @@ export default function UserMenu({ onSelect }: { onSelect?: () => void }) {
         </span>
         <Icon name="down" />
       </button>
-      {open && (
-        <div className={s.accountPanel} id="vb-profile">
-          <div>
-            {profile.name} · {profile.role}
-          </div>
-          {personal.map((m) => (
-            <Link
-              key={m.path}
-              href={m.path}
-              onClick={() => {
-                setOpen(false);
-                onSelect?.();
-              }}
-            >
-              <Icon name={m.icon} />
-              {m.label}
-            </Link>
-          ))}
+      <div
+        id="vb-profile"
+        className={s.accountPanel}
+        aria-hidden={!open}
+        inert={!open}
+      >
+        <div className={s.accountInfo}>
+          <strong>{profile.name}</strong>
+          <span aria-hidden="true"> · </span>
+          {profile.role}
         </div>
-      )}
+        <button
+          type="button"
+          className={s.signOut}
+          onClick={() => {
+            setOpen(false);
+            signOut();
+            onSelect?.();
+          }}
+        >
+          Đăng xuất
+        </button>
+      </div>
     </div>
   );
 }

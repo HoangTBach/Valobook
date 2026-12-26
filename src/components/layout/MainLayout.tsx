@@ -1,36 +1,34 @@
 "use client";
-import { useLayoutEffect, useEffect, useRef, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
-import { itemFor } from "@/constants/search";
+import { useEffect, useRef, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import MobileNav from "./MobileNav";
 import Header from "./header/Header";
 import Sidebar from "./sidebar/Sidebar";
-import { useLayoutPath } from "@/hooks/useLayoutPath";
 import { useSidebar } from "@/hooks/useSidebar";
 import s from "./MainLayout.module.css";
 export default function MainLayout({ children }: { children: ReactNode }) {
-  const path = useLayoutPath();
-  const router = useRouter();
-  // Chuyển liên kết đã lưu từ bản xem trước cũ sang đường dẫn nội bộ hợp lệ.
+  const path = usePathname();
+
+  const shell = useRef<HTMLDivElement>(null);
+
+  // Chỉ ẩn vạch nháy khi dùng chuột, không can thiệp vào focus hay việc bôi đen.
   useEffect(() => {
-    if (
-      window.location.pathname !== "/" ||
-      !window.location.hash.startsWith("#/")
-    )
-      return;
-    const destination = itemFor(window.location.hash.slice(1));
-    if (destination) router.replace(destination.path);
-  }, [router]);
-  const lastPath = useRef(path);
-  useLayoutEffect(() => {
-    if (lastPath.current !== path) {
-      lastPath.current = path;
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }
-  }, [path]);
+    const keyboard = () => shell.current?.removeAttribute("data-pointer");
+    document.addEventListener("keydown", keyboard, true);
+    return () => document.removeEventListener("keydown", keyboard, true);
+  }, []);
+
   const { narrow, collapsed, drawer, open, onClose, toggle, close } =
     useSidebar();
   return (
-    <div className={s.shell} data-collapsed={!narrow && collapsed}>
+    <div
+      ref={shell}
+      className={s.shell}
+      data-collapsed={!narrow && collapsed}
+      onPointerDownCapture={(event) =>
+        event.currentTarget.setAttribute("data-pointer", "")
+      }
+    >
       {!narrow && (
         <div className={s.rail}>
           <Sidebar path={path} collapsed={collapsed} />
@@ -54,6 +52,7 @@ export default function MainLayout({ children }: { children: ReactNode }) {
           onToggle={toggle}
         />
         <main className={s.content}>{children}</main>
+        <MobileNav path={path} />
       </div>
     </div>
   );

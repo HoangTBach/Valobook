@@ -3,5 +3,4 @@ export interface GameMap {
   slug: string;
   sites: number;
   isCompetitive: boolean;
-  lineupCount: number;
 }

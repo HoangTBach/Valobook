@@ -1,0 +1,220 @@
+.toolbar,
+.tools,
+.sides,
+.view,
+.tools button,
+.search {
+  display: flex;
+  align-items: center;
+}
+.toolbar {
+  --filter-height: 42px;
+  color: var(--color-text-secondary);
+  justify-content: space-between;
+  gap: 14px;
+}
+.fields {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+.toolbar[data-view="grid"] .fields {
+  grid-template-columns: 161fr 154fr 150fr 144fr;
+  max-width: 639px;
+}
+.toolbar[data-view="grid"] [data-field="side"] {
+  display: none;
+}
+.toolbar[data-view="grid"] .search {
+  grid-column: 1/-1;
+}
+.toolbar[data-view="list"] .fields {
+  grid-template-columns: minmax(160px, 330fr) 148fr 150fr 132fr;
+  max-width: 790px;
+}
+.search,
+.sides,
+.view {
+  height: var(--filter-height);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-surface);
+  border-radius: var(--radius-9);
+}
+.tools {
+  gap: 14px;
+  flex: none;
+}
+.sides,
+.view {
+  padding: 3px 4px;
+  gap: 3px;
+  color: var(--color-text-muted);
+}
+.tools button {
+  height: 100%;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+  border-radius: 6px;
+  transition:
+    background var(--motion-quick),
+    color var(--motion-quick),
+    box-shadow var(--motion-quick);
+  white-space: nowrap;
+}
+.sides button {
+  width: 65px;
+}
+.sides button[data-side="atk"] {
+  width: 106px;
+}
+.sides button[data-side="def"] {
+  width: 112px;
+}
+.tools button:hover,
+.tools button[aria-pressed="true"] {
+  color: var(--color-text-primary);
+  background: var(--color-bg-hover);
+}
+.tools button[aria-pressed="true"] {
+  font-weight: 600;
+}
+.sides button[data-side="atk"][aria-pressed="true"] {
+  background: var(--color-active);
+  color: var(--color-on-active);
+  box-shadow: inset 0 0 0 1px var(--color-action);
+}
+.sides button[data-side="def"][aria-pressed="true"] {
+  background: var(--color-defense-active);
+  color: var(--color-success);
+  box-shadow: inset 0 0 0 1px var(--color-defense-border);
+}
+.view {
+  gap: 0;
+}
+.view button {
+  width: 38px;
+}
+.search {
+  position: relative;
+  gap: 10px;
+  padding: 0 14px;
+  min-width: 0;
+  color: var(--color-text-muted);
+  transition: border-color var(--motion-quick);
+}
+.search:hover {
+  border-color: var(--color-border-hover);
+}
+.search:focus-within {
+  border-color: var(--color-focus);
+}
+.search input {
+  width: 0;
+  flex: 1;
+  outline: none;
+  color: var(--color-text-primary);
+  font-weight: 500;
+  height: 100%;
+}
+.search input::placeholder {
+  color: var(--color-text-muted);
+}
+.search button {
+  display: grid;
+  place-items: center;
+}
+.search button:hover {
+  color: var(--color-text-primary);
+}
+@container (max-width:1051px) {
+  .toolbar,
+  .fields,
+  .tools {
+    gap: 8px;
+  }
+  .sides button {
+    width: 52px;
+  }
+  .sides button[data-side="atk"] {
+    width: 94px;
+  }
+  .sides button[data-side="def"] {
+    width: 100px;
+  }
+  .view button {
+    width: 32px;
+  }
+}
+@container (max-width:925px) {
+  .sides button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .sides button[data-side="atk"] {
+    width: 78px;
+  }
+  .sides button[data-side="def"] {
+    width: 86px;
+  }
+  .view button {
+    width: 29px;
+  }
+}
+@container (max-width:719px) {
+  .toolbar[data-view="grid"] {
+    flex-wrap: wrap;
+  }
+  .toolbar[data-view="grid"] .fields {
+    min-width: 100%;
+  }
+  .tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .toolbar[data-view="list"] .tools {
+    width: auto;
+  }
+  .toolbar[data-view="list"] .fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .toolbar[data-view="list"] .search {
+    grid-column: 1/-1;
+  }
+}
+@media (min-width: 1000px) and (max-height: 849px) {
+  .toolbar {
+    --filter-height: 38px;
+  }
+}
+@media (min-width: 1000px) and (max-height: 700px) {
+  .toolbar {
+    --filter-height: 36px;
+  }
+}
+@media (max-width: 640px) {
+  .toolbar .tools {
+    display: none;
+  }
+  .toolbar:is([data-view="list"], [data-view="grid"]) .fields {
+    grid-template-columns: 132fr 130fr minmax(86px, 86fr);
+    gap: 10px;
+  }
+  .toolbar[data-view="grid"] [data-field="side"] {
+    display: block;
+  }
+  .toolbar [data-field="site"],
+  .toolbar [data-field="skill"] {
+    display: none;
+  }
+  .search input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 385px) {
+  .toolbar:is([data-view="list"], [data-view="grid"]) .fields {
+    gap: 6px;
+  }
+}

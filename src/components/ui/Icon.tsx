@@ -1,4 +1,13 @@
 const files = {
+  attack: "lineup-atk",
+  defense: "lineup-def",
+  plus: "plus",
+  bookmark: "lineup-bookmark",
+  bookmarked: "lineup-bookmarked",
+  tiles: "lineup-grid",
+  rows: "lineup-list",
+  direction: "lineup-route",
+  marker: "lineup-pin",
   target: "target",
   history: "history",
   lineups: "lineups",

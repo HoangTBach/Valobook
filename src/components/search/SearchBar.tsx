@@ -20,11 +20,11 @@ export default function SearchBar() {
     select,
     remove,
     clear,
-    choices,
+    submit,
   } = useSearch();
   function focus() {
-    input.current?.focus({ preventScroll: true });
     setOpen(true);
+    input.current?.focus({ preventScroll: true });
   }
   useEffect(() => {
     function shortcut(e: globalThis.KeyboardEvent) {
@@ -40,7 +40,11 @@ export default function SearchBar() {
       setOpen(true);
     }
     function outside(e: PointerEvent) {
-      if (!box.current?.contains(e.target as Node)) setOpen(false);
+      if (!box.current?.contains(e.target as Node)) {
+        // Chỉ đóng vùng tìm kiếm, không làm mất focus của nút vừa bấm.
+        if (document.activeElement === input.current) input.current?.blur();
+        setOpen(false);
+      }
     }
     document.addEventListener("keydown", shortcut);
     document.addEventListener("pointerdown", outside);
@@ -86,9 +90,9 @@ export default function SearchBar() {
         setOpen(true);
         return;
       }
-      if (typing && choices.length) {
+      if (typing) {
         input.current?.blur();
-        select(choices[0], "result");
+        submit();
       }
       return;
     }
@@ -115,6 +119,14 @@ export default function SearchBar() {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
     >
+      <button
+        aria-label="Mở tìm kiếm"
+        type="button"
+        className={s.mobileSearch}
+        onClick={focus}
+      >
+        <Icon name="search" size={21} />
+      </button>
       <div className={s.field} onClick={focus}>
         <Icon name="search" />
         <input
@@ -127,6 +139,8 @@ export default function SearchBar() {
           type="text"
           spellCheck={false}
           autoComplete="off"
+          maxLength={100}
+          enterKeyHint="search"
           placeholder="Tìm lineup, đặc vụ, bản đồ..."
           value={query}
           onChange={(e) => {
@@ -154,6 +168,10 @@ export default function SearchBar() {
         id={id}
         open={open}
         typing={typing}
+        onSubmit={() => {
+          input.current?.blur();
+          submit();
+        }}
         recent={recent}
         groups={groups}
         onClear={() => {

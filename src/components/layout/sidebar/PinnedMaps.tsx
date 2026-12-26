@@ -4,13 +4,7 @@ import SidebarItem from "./SidebarItem";
 import s from "./Sidebar.module.css";
 
 // Ghim theo vòng Competitive. Người xem không cần chọn hoặc lưu danh sách.
-export default function PinnedMaps({
-  path,
-  onSelect,
-}: {
-  path: string;
-  onSelect?: () => void;
-}) {
+export default function PinnedMaps({ onSelect }: { onSelect?: () => void }) {
   return (
     <section aria-label="Bản đồ ghim" className={s.group}>
       <h2 title="Các bản đồ trong Competitive">Bản đồ ghim</h2>
@@ -20,8 +14,7 @@ export default function PinnedMaps({
           href={routes.map(map.slug)}
           label={map.name}
           image={mapImage(map.slug)}
-          active={path === routes.map(map.slug)}
-          count={map.lineupCount}
+          active={false}
           onSelect={onSelect}
         />
       ))}

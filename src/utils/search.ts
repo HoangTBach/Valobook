@@ -57,3 +57,29 @@ export function createSearch(items: SearchItem[]) {
     return [...groups.values()];
   };
 }
+
+export function lineupSearch(query: string) {
+  const terms = normalize(query).split(" ").filter(Boolean);
+  return (item: import("../types/lineup").Lineup) => {
+    if (!terms.length) return !query.trim();
+    const words = normalize(
+      [
+        item.map,
+        item.agent,
+        item.agentSlug,
+        item.agentSlug === "killjoy" ? "kj" : "",
+        item.goal,
+        item.skill,
+        item.site,
+        item.fromPos,
+        item.toPos,
+        item.side === "atk" ? "Tấn công" : "Phòng thủ",
+      ].join(" "),
+    ).split(" ");
+    return terms.every((term) =>
+      term.length === 1
+        ? words.includes(term)
+        : words.some((word) => word.includes(term)),
+    );
+  };
+}

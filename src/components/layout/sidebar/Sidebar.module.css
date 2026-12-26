@@ -84,8 +84,7 @@
 }
 .link,
 .pin,
-.profile,
-.accountPanel a {
+.profile {
   display: flex;
   white-space: nowrap;
   align-items: center;
@@ -116,33 +115,13 @@
   object-fit: cover;
   border-radius: var(--radius-5);
 }
-.count {
-  margin-left: auto;
-  font-size: var(--font-small);
-  line-height: 18px;
-  letter-spacing: 0;
-}
-.link .count {
-  min-width: 25px;
-  height: 22px;
-  display: grid;
-  place-items: center;
-  background: var(--color-bg-hover);
-  border-radius: var(--radius-6);
-}
-.pin .count {
-  color: var(--color-text-muted);
-}
-.sidebar :is(.link, .pin, .profile, .dismiss, .accountPanel a):hover {
+.sidebar :is(.link, .pin, .profile, .dismiss):hover {
   color: var(--color-text-primary);
   background: var(--color-bg-hover);
 }
 .sidebar .scroll :is(.link, .pin)[aria-current] {
   background: var(--color-active);
   color: var(--color-on-active);
-}
-.pin[aria-current] .count {
-  color: inherit;
 }
 .account {
   position: relative;
@@ -186,35 +165,85 @@
 .profile[aria-expanded="true"] > span:last-child {
   transform: rotate(180deg);
 }
+
 .accountPanel {
   position: absolute;
-  inset: auto auto calc(100% + 6px) 0;
-  z-index: var(--z-dropdown);
-  background: var(--color-bg-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-12);
-  padding: var(--space-6);
-  box-shadow: var(--shadow-dropdown);
+  left: 0;
+  bottom: calc(50% + 33px);
   width: 200px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-secondary);
+  padding: var(--space-6);
+  border-radius: var(--radius-12);
+  box-shadow: var(--shadow-dropdown);
+  z-index: var(--z-dropdown);
+  transform-origin: bottom left;
+  transition:
+    opacity var(--motion-quick) var(--ease),
+    transform var(--motion-dropdown) var(--ease),
+    visibility 0s;
 }
-.accountPanel > div {
-  font-size: var(--font-small);
+.accountPanel[aria-hidden="true"] {
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px) scale(0.98);
+  transition-delay: 0s, 0s, var(--motion-dropdown);
+}
+.accountInfo {
   padding: var(--space-8) var(--space-12) var(--space-10);
   color: var(--color-text-muted);
+  font-size: var(--font-small);
   border-bottom: 1px solid var(--color-border);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+.accountInfo strong {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+.signOut {
+  width: 100%;
+  height: 40px;
+  background: var(--color-active);
+  border: 1px solid transparent;
+  color: var(--color-on-active);
+  font-weight: 600;
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-8);
+  text-align: left;
+}
+.signOut:hover {
+  border-color: var(--color-action);
+}
+.count {
+  margin-left: auto;
+  min-width: 25px;
+  padding: 0 6px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 22px;
+  border-radius: 6px;
+  background: var(--color-bg-hover);
+  color: var(--color-text-secondary);
+}
+.link[aria-current] .count {
+  background: var(--color-bg-secondary);
+  color: inherit;
+}
+.sidebar[data-mini="true"] .count {
+  display: none;
 }
 .label,
-.count,
 .identity,
 .profile > span:last-child {
   flex-shrink: 0;
   transition:
     opacity 0.15s 0.09s,
-    translate var(--motion-dropdown) 0.06s;
+    translate var(--motion-dropdown) 0.06s,
+    transform var(--motion-dropdown) var(--ease);
 }
-.sidebar[data-mini="true"]
-  :is(.label, .count, .identity, .profile > span:last-child) {
+.sidebar[data-mini="true"] :is(.label, .identity, .profile > span:last-child) {
   opacity: 0;
   translate: -7px 0;
   transition-delay: 0s;

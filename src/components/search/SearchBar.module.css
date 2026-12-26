@@ -79,3 +79,44 @@
     font: var(--text-search);
   }
 }
+.mobileSearch {
+  display: none;
+}
+@media (max-width: 640px) {
+  .search {
+    flex: none;
+    width: 40px;
+  }
+  .mobileSearch {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    color: var(--color-text-secondary);
+  }
+  .search .field {
+    position: fixed;
+    top: 12px;
+    left: 16px;
+    right: 16px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .search[data-open="true"] .field,
+  .search .field:focus-within {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+    box-shadow: 0 0 0 12px var(--color-bg-secondary);
+  }
+  .search[data-open="true"] .mobileSearch {
+    visibility: hidden;
+  }
+  .search [role="dialog"] {
+    position: fixed;
+    top: 62px;
+    right: 16px;
+    width: calc(100vw - 32px);
+    max-height: calc(100dvh - var(--nav-height) - 78px);
+  }
+}
