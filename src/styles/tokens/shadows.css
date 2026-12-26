@@ -1,0 +1,5 @@
+:root {
+  --shadow-dropdown: 0 14px 36px var(--color-panel-shadow);
+  --shadow-tip: 0 4px 20px #0005;
+  --shadow-digits: 0 12px 18px #08091375;
+}

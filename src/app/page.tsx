@@ -1,7 +1,27 @@
-export default function Home() {
+import { Suspense } from "react";
+import LineupBrowser from "@/components/lineups/LineupBrowser";
+import styles from "@/components/lineups/LineupBrowser.module.css";
+
+export const metadata = { title: "Tra cứu lineup" };
+
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start"></main>
-    </div>
+    <Suspense
+      fallback={
+        <p className={styles.loading} role="status">
+          Đang tải lineup…
+        </p>
+      }
+    >
+      <LineupResults searchParams={searchParams} />
+    </Suspense>
   );
+}
+
+// Chỉ đọc URL bên trong Suspense. Tìm từ Header sẽ đặt lại bộ lọc cũ.
+async function LineupResults({
+  searchParams,
+}: Pick<PageProps<"/">, "searchParams">) {
+  const { q } = await searchParams;
+  return <LineupBrowser key={typeof q === "string" ? q : ""} />;
 }
