@@ -1,7 +1,7 @@
 "use client";
 import { useState, useSyncExternalStore, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { itemFor, quickLinks, searchItems } from "@/constants/search";
+import { itemFor, searchItems } from "@/constants/search";
 import { createSearch, historyLimit, remember } from "@/utils/search";
 import { storage, readList } from "@/utils/storage";
 import type { SearchItem } from "@/types/search";
@@ -27,9 +27,13 @@ export function useSearch() {
   const recent = useMemo(() => recentItems(raw), [raw]);
   const groups = useMemo(() => search(query), [query]);
   const typing = !!query.trim();
-  const choices = typing
-    ? groups.flatMap((group) => group.items)
-    : [...recent, ...quickLinks];
+  function submit() {
+    const value = query.trim();
+    if (!value) return;
+    setQuery("");
+    setOpen(false);
+    router.push("/?q=" + encodeURIComponent(value));
+  }
   function select(item: SearchItem, source: "recent" | "quick" | "result") {
     if (source !== "quick")
       history.write(JSON.stringify(remember(paths(), item.path)));
@@ -48,7 +52,7 @@ export function useSearch() {
     typing,
     recent,
     groups,
-    choices,
+    submit,
     select,
     remove,
     clear: () => history.write("[]"),

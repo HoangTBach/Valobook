@@ -1,0 +1,268 @@
+.root {
+  position: relative;
+  min-width: 0;
+}
+.trigger,
+.option,
+.find,
+.find button,
+.symbol {
+  display: flex;
+  align-items: center;
+}
+.trigger,
+.option {
+  gap: var(--space-10);
+  width: 100%;
+  transition:
+    color var(--motion-quick),
+    background var(--motion-quick),
+    border-color var(--motion-quick);
+  text-align: left;
+}
+.trigger {
+  height: var(--filter-height);
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-9);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+}
+.trigger:hover {
+  border-color: var(--color-border-hover);
+}
+.label {
+  min-width: 0;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trigger > span:not(.label),
+.symbol {
+  color: var(--color-text-muted);
+}
+.trigger > span:last-child {
+  transition: transform var(--motion-dropdown) var(--ease);
+}
+.trigger[aria-expanded="true"] > span:last-child {
+  transform: rotate(180deg);
+}
+.trigger[aria-expanded="true"] {
+  border-color: var(--color-focus);
+}
+.trigger[data-active="true"],
+.option[aria-pressed="true"] {
+  color: var(--color-on-active);
+  background: var(--color-active);
+  border-color: var(--color-action);
+}
+.trigger[data-side="def"],
+.option[data-side="def"][aria-pressed="true"] {
+  color: var(--color-success);
+  background: var(--color-defense-active);
+  border-color: var(--color-defense-border);
+}
+.trigger[data-active="true"] > span,
+.option[aria-pressed="true"] .symbol {
+  color: inherit;
+}
+.panel {
+  position: absolute;
+  top: calc(100% + var(--space-8));
+  left: 0;
+  z-index: var(--z-dropdown);
+  width: min(256px, calc(100vw - 32px));
+  max-height: clamp(
+    140px,
+    calc(100dvh - 285px - var(--nav-height, 0px)),
+    366px
+  );
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+  padding: var(--space-8);
+  gap: var(--space-8);
+  box-shadow: var(--shadow-dropdown);
+  animation: reveal var(--motion-dropdown) var(--ease);
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.root[data-field="site"] .panel,
+.root[data-field="side"] .panel {
+  width: 200px;
+}
+.root[data-field="side"] .panel {
+  right: 0;
+  left: auto;
+}
+.find {
+  flex: none;
+  border-radius: var(--radius-8);
+  border: 1px solid var(--color-search-border);
+  background: var(--color-search-bg);
+  color: var(--color-search-hint);
+  padding: 0 var(--space-10);
+  gap: var(--space-8);
+  height: 38px;
+}
+.find:focus-within {
+  border-color: var(--color-border-hover);
+}
+.find input {
+  flex: 1;
+  min-width: 0;
+  font: var(--text-search);
+  outline: none;
+  color: var(--color-text-primary);
+  height: 100%;
+}
+.find input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+.find button {
+  justify-content: center;
+  width: 22px;
+  height: 24px;
+}
+.find button:hover {
+  color: var(--color-text-primary);
+}
+.options {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-hover) transparent;
+}
+.option {
+  height: var(--search-row);
+  border-radius: var(--radius-8);
+  padding: 0 var(--space-10);
+  color: var(--color-text-secondary);
+  font-size: var(--font-search);
+}
+.option[data-all="true"] {
+  font-weight: 600;
+}
+.option + .option {
+  margin-top: 2px;
+}
+.option[aria-pressed="false"]:hover,
+.option[aria-pressed="false"]:focus-visible {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}
+.option[data-side="atk"] .symbol {
+  color: var(--color-primary);
+}
+.option[data-side="def"] .symbol {
+  color: var(--color-success);
+}
+.thumb {
+  width: 34px;
+  height: 26px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+.avatar {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.symbol {
+  width: 28px;
+  justify-content: center;
+}
+.root[data-field="map"] .symbol {
+  width: 34px;
+}
+.empty {
+  text-align: center;
+  padding: var(--space-20) 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+@container (max-width:1051px) {
+  .trigger {
+    padding: 0 10px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .root[data-field="site"] .panel {
+    left: auto;
+    right: 0;
+  }
+}
+@container (max-width:925px) {
+  .trigger {
+    gap: 4px;
+  }
+  .trigger > span:first-child {
+    display: none;
+  }
+  .root[data-field="skill"] .panel {
+    left: auto;
+    right: 0;
+  }
+}
+@container (max-width:719px) {
+  .root[data-field="skill"] .panel {
+    left: 0;
+    right: auto;
+  }
+  .root[data-field="agent"] .panel {
+    left: auto;
+    right: 0;
+  }
+}
+@media (max-width: 640px) {
+  .root[data-field="agent"] .panel {
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+    width: min(244px, calc(100vw - 76px));
+  }
+  .trigger {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .root:not([data-field="side"]) .trigger > span:first-child {
+    display: inline-block;
+  }
+  .root[data-field="side"] .trigger[data-active="true"] {
+    font-size: 12px;
+    justify-content: center;
+    padding-inline: 4px;
+  }
+  .root[data-field="side"] .trigger[data-active="true"] > span:last-child {
+    display: none;
+  }
+  .root[data-field="side"] .trigger[data-active="true"] .label {
+    flex: 0 1 auto;
+  }
+  .find input {
+    font-size: 16px;
+  }
+  .find input::placeholder {
+    font: var(--text-search);
+  }
+}
+@media (max-width: 385px) {
+  .root:not([data-field="side"]) .trigger > span:first-child {
+    display: none;
+  }
+  .trigger {
+    font-size: 13px;
+  }
+}

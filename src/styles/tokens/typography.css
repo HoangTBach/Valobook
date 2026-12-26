@@ -1,4 +1,5 @@
 :root {
+  --font-map: VBCondensed, Impact, sans-serif;
   --font-body: VBInter, Arial, sans-serif;
   --font-display: VBBarlow, Arial, sans-serif;
   --font-caption: 11px;

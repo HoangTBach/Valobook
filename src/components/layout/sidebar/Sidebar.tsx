@@ -2,14 +2,14 @@ import { useRef, type SyntheticEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  savedCount,
   library,
   personal,
   sectionFor,
   type MenuItem,
 } from "@/constants/navigation";
-import { itemFor } from "@/constants/search";
-import { pinnedMaps } from "@/constants/maps";
+import { useSaved } from "@/hooks/useSaved";
+import { useProfile } from "@/hooks/useProfile";
+
 import { routes } from "@/constants/routes";
 import Icon from "@/components/ui/Icon";
 import UserMenu from "./UserMenu";
@@ -27,8 +27,10 @@ export default function Sidebar({
   onClose?: () => void;
 }) {
   const tip = useRef<HTMLSpanElement>(null);
-  const active = itemFor(path) ? sectionFor(path) : undefined;
-  const pinned = pinnedMaps.some((map) => routes.map(map.slug) === path);
+  const active = sectionFor(path);
+  const { ids, ready } = useSaved();
+  const profile = useProfile();
+
   function row(item: MenuItem) {
     return (
       <SidebarItem
@@ -36,8 +38,8 @@ export default function Sidebar({
         href={item.path}
         icon={item.icon}
         label={item.label}
-        count={item.path === routes.saved ? savedCount : undefined}
-        active={active?.path === item.path && !pinned}
+        active={active?.path === item.path}
+        count={item.path === routes.saved && ready ? ids.size : undefined}
         onSelect={onClose}
       />
     );
@@ -107,9 +109,11 @@ export default function Sidebar({
         </section>
         <section className={s.group}>
           <h2>Cá nhân</h2>
-          {personal.map(row)}
+          {personal
+            .filter((item) => profile.active || item.path !== routes.admin)
+            .map(row)}
         </section>
-        <PinnedMaps path={path} onSelect={onClose} />
+        <PinnedMaps onSelect={onClose} />
       </nav>
       {collapsed && <span className={s.tip} aria-hidden="true" ref={tip} />}
       <UserMenu onSelect={onClose} />

@@ -1,3 +1,4 @@
+import lineups from "@/data/lineups.json";
 import { routes } from "./routes";
 import { menu } from "./navigation";
 import { maps, mapImage } from "./maps";
@@ -18,7 +19,7 @@ export const quickLinks = [
     link.path === routes.home ? { ...link, label: "Tra cứu lineup" } : link,
   );
 
-// Chỉ mục nhỏ dành cho việc thử ô tìm kiếm, không cần các trang hoặc API riêng.
+// Danh mục gợi ý tìm kiếm chung.
 const agentNames = [
   "Astra",
   "Breach",
@@ -111,48 +112,14 @@ const mapLinks: SearchItem[] = maps.map((map) => ({
   keywords: map.isCompetitive ? "competitive xếp hạng" : "",
 }));
 
-const samples = [
-  [
-    "brimstone-haven-c-long",
-    "Brimstone",
-    "Haven",
-    "C Long",
-    "C Default · Incendiary",
-  ],
-  [
-    "brimstone-haven-29",
-    "Brimstone",
-    "Haven",
-    "Mid Courtyard",
-    "B Default · Incendiary",
-  ],
-  ["sova-ascent-a-site", "Sova", "Ascent", "A Site", "A Lobby · Recon Bolt"],
-  ["sova-summit-13", "Sova", "Summit", "A Lobby", "A Site · Recon Bolt"],
-  ["sova-abyss-24", "Sova", "Abyss", "B Main", "B Site · Recon Bolt"],
-  ["sova-ascent-27", "Sova", "Ascent", "B Site", "B Lobby · Recon Bolt"],
-  [
-    "brimstone-bind-15",
-    "Brimstone",
-    "Bind",
-    "B Default",
-    "Def Spawn · Incendiary",
-  ],
-  [
-    "brimstone-fracture-08",
-    "Brimstone",
-    "Fracture",
-    "A Default",
-    "Atk Spawn · Incendiary",
-  ],
-] as const;
-const lineups: SearchItem[] = samples.map(
-  ([slug, agent, map, place, keywords]) => ({
-    label: [agent, map, place].join(" · "),
+const lineupLinks: SearchItem[] = lineups.map(
+  ({ slug, agent, map, mapSlug, fromPos, toPos, skill, goal, agentSlug }) => ({
+    label: [agent, map, toPos].join(" · "),
     kind: "Lineup",
     icon: "lineups",
     path: routes.lineup(slug),
-    image: mapImage(map.toLowerCase()),
-    keywords,
+    image: mapImage(mapSlug),
+    keywords: [goal, fromPos, skill, aliases[agentSlug]].join(" "),
   }),
 );
 
@@ -161,7 +128,7 @@ export const searchItems: SearchItem[] = [
   ...agents,
   ...mapLinks,
   ...weapons,
-  ...lineups,
+  ...lineupLinks,
 ];
 const byPath = new Map(searchItems.map((item) => [item.path, item]));
 export const itemFor = (path: string) => byPath.get(path);

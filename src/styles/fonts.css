@@ -20,3 +20,9 @@
   font-display: swap;
   src: url("/fonts/barlow-latin-700-normal.woff2") format("woff2");
 }
+@font-face {
+  font-family: VBCondensed;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2");
+}

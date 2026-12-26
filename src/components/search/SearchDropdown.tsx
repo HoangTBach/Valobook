@@ -9,6 +9,7 @@ type Props = {
   id: string;
   open: boolean;
   typing: boolean;
+  onSubmit: () => void;
   recent: SearchItem[];
   groups: SearchGroup[];
   onSelect: (item: SearchItem, source: Source) => void;
@@ -20,6 +21,7 @@ export default function SearchDropdown({
   id,
   open,
   typing,
+  onSubmit,
   recent,
   groups,
   onSelect,
@@ -81,6 +83,15 @@ export default function SearchDropdown({
           <span role="status" className={s.sr}>
             {count} kết quả
           </span>
+          <button
+            type="button"
+            className={s.submit}
+            data-choice
+            onClick={onSubmit}
+          >
+            <Icon name="search" size={16} />
+            Tìm trong lineup<kbd>Enter</kbd>
+          </button>
           {groups.map((group) => (
             <section
               key={group.kind}

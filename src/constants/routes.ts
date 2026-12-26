@@ -4,6 +4,7 @@ export const routes = {
   agents: "/agents",
   weapons: "/weapons",
   saved: "/saved",
+  addLineup: "/admin/lineups/new",
   admin: "/admin/lineups",
   map: (slug: string) => "/maps/" + slug,
   agent: (slug: string) => "/agents/" + slug,

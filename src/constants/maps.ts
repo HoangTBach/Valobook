@@ -1,95 +1,84 @@
 import type { GameMap } from "../types/map";
-
+// Thay đổi isCompetitive để cập nhật mục Bản đồ ghim.
+// https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-13-08/
+// https://valorantmaps.gg/rotation
 export const patch = "13.11";
 export const maps: GameMap[] = [
   {
     name: "Abyss",
     slug: "abyss",
-    lineupCount: 2,
     sites: 2,
     isCompetitive: true,
   },
   {
     name: "Ascent",
     slug: "ascent",
-    lineupCount: 5,
     sites: 2,
     isCompetitive: false,
   },
   {
     name: "Bind",
     slug: "bind",
-    lineupCount: 4,
     sites: 2,
     isCompetitive: true,
   },
   {
     name: "Breeze",
     slug: "breeze",
-    lineupCount: 2,
     sites: 2,
     isCompetitive: false,
   },
   {
     name: "Corrode",
     slug: "corrode",
-    lineupCount: 2,
     sites: 2,
     isCompetitive: true,
   },
   {
     name: "Fracture",
     slug: "fracture",
-    lineupCount: 2,
     sites: 2,
     isCompetitive: false,
   },
   {
     name: "Haven",
     slug: "haven",
-    lineupCount: 4,
     sites: 3,
     isCompetitive: true,
   },
   {
     name: "Icebox",
     slug: "icebox",
-    lineupCount: 3,
     sites: 2,
     isCompetitive: false,
   },
   {
     name: "Lotus",
     slug: "lotus",
-    lineupCount: 4,
     sites: 3,
     isCompetitive: true,
   },
   {
     name: "Pearl",
     slug: "pearl",
-    lineupCount: 2,
     sites: 2,
     isCompetitive: false,
   },
   {
     name: "Split",
     slug: "split",
-    lineupCount: 2,
     sites: 2,
     isCompetitive: false,
   },
   {
     name: "Summit",
     slug: "summit",
-    lineupCount: 2,
     sites: 2,
     isCompetitive: true,
   },
   {
     name: "Sunset",
     slug: "sunset",
-    lineupCount: 2,
     sites: 2,
     isCompetitive: true,
   },

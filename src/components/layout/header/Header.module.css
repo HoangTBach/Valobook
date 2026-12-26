@@ -109,3 +109,32 @@
     flex: 1;
   }
 }
+.mobileBrand,
+.mobileAccount {
+  display: none;
+}
+@media (max-width: 640px) {
+  .header .left {
+    display: none;
+  }
+  .mobileBrand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font: 700 23px/30px var(--font-display);
+    letter-spacing: -0.5px;
+    color: var(--color-text-primary);
+  }
+  .mobileAccount {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    overflow: hidden;
+  }
+  .tools {
+    flex: 0 0 auto;
+    gap: 8px;
+  }
+}

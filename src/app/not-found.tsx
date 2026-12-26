@@ -29,7 +29,7 @@ export default function NotFound() {
             <Icon name="lineups" size={18} />
             Tra cứu lineup
           </Link>
-          <Link href={routes.maps}>
+          <Link href={routes.maps} prefetch={false}>
             <Icon name="maps" size={18} />
             Xem bản đồ
           </Link>
