@@ -230,7 +230,6 @@
     height: auto;
     container-type: size;
   }
-  /* Khi chỉ có một hàng, xác định chiều cao hàng ảnh trước khi tính các đơn vị cqh. */
   .card:first-child:nth-last-child(-n + 3) .link,
   .card:first-child:nth-last-child(-n + 3) ~ .card .link {
     grid-template-rows: clamp(110px, calc(25dvh - 56px), 180px) auto;

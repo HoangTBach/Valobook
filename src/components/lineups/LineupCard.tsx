@@ -47,6 +47,7 @@ export default function LineupCard({ item, saved, onToggle }: Props) {
         <div className={s.hero}>
           <Image
             src={mapImage(item.mapSlug)}
+            loading="eager"
             alt=""
             fill
             unoptimized
