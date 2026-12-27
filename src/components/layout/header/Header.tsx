@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Icon from "@/components/ui/Icon";
 import SearchBar from "@/components/search/SearchBar";
-import { profile, sectionFor } from "@/constants/navigation";
+import { sectionFor } from "@/constants/navigation";
 import { routes } from "@/constants/routes";
 import { useProfile } from "@/hooks/useProfile";
 import { patch } from "@/constants/maps";
@@ -26,7 +26,7 @@ function LineupTrail() {
 
 export default function Header({ path, expanded, onToggle }: Props) {
   const section = sectionFor(path);
-  const { active } = useProfile();
+  const profile = useProfile();
   return (
     <header className={s.header}>
       <Link className={s.mobileBrand} href={routes.home}>
@@ -52,9 +52,23 @@ export default function Header({ path, expanded, onToggle }: Props) {
         </button>
         <span className={s.divider} />
         <nav className={s.trail} aria-label="Vị trí hiện tại">
-          <span>{section?.path === routes.saved ? "Cá nhân" : "Thư viện"}</span>
+          <span>
+            {section?.path === routes.admin
+              ? "Quản trị"
+              : section?.path === routes.saved
+                ? "Cá nhân"
+                : "Thư viện"}
+          </span>
           <Icon name="right" />
-          {path === routes.home ? (
+          {section?.path === routes.admin && path !== routes.admin ? (
+            <>
+              <Link href={routes.admin}>Quản lý lineup</Link>
+              <Icon name="right" />
+              <strong aria-current="page">
+                {path === routes.addLineup ? "Thêm lineup" : "Chỉnh sửa"}
+              </strong>
+            </>
+          ) : path === routes.home ? (
             <Suspense fallback={<strong>Lineup</strong>}>
               <LineupTrail />
             </Suspense>
@@ -74,7 +88,7 @@ export default function Header({ path, expanded, onToggle }: Props) {
           aria-label="Mở thanh bên"
           aria-expanded={expanded}
         >
-          {active ? (
+          {profile.canCreate ? (
             <Image
               src={profile.avatar}
               width={32}

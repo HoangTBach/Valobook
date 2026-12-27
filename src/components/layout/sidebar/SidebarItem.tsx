@@ -8,7 +8,7 @@ type Props = {
   active: boolean;
   icon?: IconName;
   image?: string;
-  count?: number;
+  count?: number | "pending";
   onSelect?: () => void;
 };
 export default function SidebarItem({
@@ -37,8 +37,12 @@ export default function SidebarItem({
       )}
       <span className={s.label}>{label}</span>
       {count !== undefined && (
-        <span aria-live="polite" className={s.count}>
-          {count}
+        <span
+          aria-live="polite"
+          aria-busy={count === "pending"}
+          className={s.count}
+        >
+          {count === "pending" ? null : count}
         </span>
       )}
     </Link>

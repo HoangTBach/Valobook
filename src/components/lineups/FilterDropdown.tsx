@@ -3,7 +3,8 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import Icon, { type IconName } from "@/components/ui/Icon";
 import { mapImage } from "@/constants/maps";
 import lineups from "@/data/lineups.json";
-import type { Filters } from "@/types/lineup";
+import { useLineups } from "./LineupProvider";
+import type { Lineup, Filters } from "@/types/lineup";
 import { sides } from "@/utils/lineups";
 import { normalize } from "@/utils/search";
 import s from "./FilterDropdown.module.css";
@@ -23,14 +24,12 @@ const icons: Record<Field, IconName> = {
   site: "marker",
   side: "target",
 };
-function values(key: Field) {
-  return [...new Set(lineups.map((item) => item[key]))].sort();
+function values(key: Field, rows: Lineup[] = lineups) {
+  return [...new Set(rows.map((item) => item[key]))].sort();
 }
 const options = {
   map: values("map"),
-  agent: values("agent"),
-  skill: values("skill"),
-  site: values("site"),
+  site: [...values("site"), "Mid"],
   side: Object.keys(sides),
 };
 function labelFor(field: Field, value: string) {
@@ -39,10 +38,18 @@ function labelFor(field: Field, value: string) {
       ? "Tất cả các phe"
       : "Tất cả " + labels[field].toLowerCase();
   if (field === "side") return sides[value];
-  return field === "site" ? value + " Site" : value;
+  return field === "site" && value !== "Mid" ? value + " Site" : value;
 }
-function OptionArt({ field, value }: { field: Field; value: string }) {
-  const item = lineups.find((item) => item[field] === value);
+function OptionArt({
+  field,
+  value,
+  rows,
+}: {
+  field: Field;
+  value: string;
+  rows: Lineup[];
+}) {
+  const item = rows.find((item) => item[field] === value);
   if (item && field === "map")
     return (
       <Image
@@ -89,17 +96,21 @@ export default function FilterDropdown({ field, value, change }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const searchable = options[field].length > 5;
+  const { entries } = useLineups();
+  const dynamic = field === "agent" || field === "skill";
+  const rows = dynamic ? entries : lineups;
+  const choices = dynamic ? values(field, rows) : options[field];
+  const searchable = choices.length > 5;
   const term = normalize(query);
   const matches = term
-    ? options[field].filter((item) => {
+    ? choices.filter((item) => {
         const name = normalize(labelFor(field, item));
         return (
           name.includes(term) ||
           name.replaceAll(" ", "").includes(term.replaceAll(" ", ""))
         );
       })
-    : ["", ...options[field]];
+    : ["", ...choices];
 
   useEffect(() => {
     if (!open) return;
@@ -228,7 +239,7 @@ export default function FilterDropdown({ field, value, change }: Props) {
                 aria-pressed={value === option}
                 onClick={() => choose(option)}
               >
-                <OptionArt field={field} value={option} />
+                <OptionArt field={field} value={option} rows={rows} />
                 <span className={s.label}>{labelFor(field, option)}</span>
                 {value === option && <Icon name="check" size={16} />}
               </button>

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { routes } from "@/constants/routes";
 import MobileNav from "./MobileNav";
 import Header from "./header/Header";
 import Sidebar from "./sidebar/Sidebar";
@@ -20,6 +21,8 @@ export default function MainLayout({ children }: { children: ReactNode }) {
 
   const { narrow, collapsed, drawer, open, onClose, toggle, close } =
     useSidebar();
+  if (path === routes.login || path === routes.password) return children;
+  if (path === routes.addLineup) return <main>{children}</main>;
   return (
     <div
       ref={shell}

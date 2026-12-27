@@ -1,6 +1,7 @@
 .page {
   container-type: inline-size;
   max-width: 1440px;
+  min-height: calc(100dvh - var(--header-height) - var(--nav-height, 0px));
   margin: 0 auto;
   padding: 32px 32px 30px;
   display: flex;
@@ -63,6 +64,7 @@
   gap: 20px;
 }
 .footer {
+  margin-top: auto;
   border-top: 1px solid var(--color-border);
   padding-top: 15px;
   justify-content: space-between;
@@ -77,6 +79,8 @@
   min-height: 34px;
 }
 .pages {
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 6px;
 }
 .pages button {
@@ -187,8 +191,6 @@
 /* Chia phần còn lại của màn hình cho hai hàng thẻ. Cho phép cuộn khi nội dung thật sự cần thêm chỗ. */
 @media (min-width: 1000px) {
   .page {
-    height: calc(100dvh - var(--header-height));
-    max-height: 904px;
     padding-block: clamp(14px, calc(7dvh - 36px), 31px);
     padding-inline: clamp(20px, 2.22vw, 32px);
     gap: clamp(12px, calc(4dvh - 17px), 22px);
@@ -201,6 +203,7 @@
   }
   .grid:has(> article:nth-child(4)) {
     flex: 1 0 auto;
+    max-height: 640px;
   }
   .footer {
     padding-top: clamp(8px, calc(3dvh - 14px), 15px);

@@ -7,19 +7,34 @@ import type { Lineup } from "@/types/lineup";
 import { Positions, SideBadge, Skill } from "./LineupCard";
 import s from "./LineupTable.module.css";
 
-export default function LineupTable({ items }: { items: Lineup[] }) {
+export default function LineupTable({
+  items,
+  onDelete,
+}: {
+  items: Lineup[];
+  onDelete?: (id: string) => void;
+}) {
   return (
     <div className={s.frame}>
-      <table className={s.table} aria-label="Danh sách lineup">
+      <table
+        data-manage={!!onDelete}
+        className={s.table}
+        aria-label={onDelete ? "Quản lý lineup" : "Danh sách lineup"}
+      >
         <thead>
           <tr>
-            {["Lineup", "Bản đồ", "Đặc vụ", "Phe", "Kỹ năng", "Xem"].map(
-              (label) => (
-                <th key={label} scope="col">
-                  {label}
-                </th>
-              ),
-            )}
+            {[
+              "Lineup",
+              "Bản đồ",
+              "Đặc vụ",
+              "Phe",
+              "Kỹ năng",
+              onDelete ? "Thao tác" : "Xem",
+            ].map((label) => (
+              <th key={label} scope="col">
+                {label}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
@@ -36,7 +51,14 @@ export default function LineupTable({ items }: { items: Lineup[] }) {
                     height={42}
                   />
                   <div>
-                    <Link href={routes.lineup(item.slug)} prefetch={false}>
+                    <Link
+                      href={
+                        onDelete
+                          ? routes.editLineup(item.id)
+                          : routes.lineup(item.slug)
+                      }
+                      prefetch={false}
+                    >
                       {item.goal}
                     </Link>
                     <Positions item={item} compact />
@@ -63,7 +85,27 @@ export default function LineupTable({ items }: { items: Lineup[] }) {
                 <Skill item={item} />
               </td>
               <td>
-                <Icon name="right" size={18} />
+                {onDelete ? (
+                  <div className={s.operations}>
+                    <Link
+                      href={routes.editLineup(item.id)}
+                      prefetch={false}
+                      title="Chỉnh sửa"
+                      aria-label={"Sửa " + item.goal}
+                    >
+                      <Icon name="edit" size={17} />
+                    </Link>
+                    <button
+                      onClick={() => onDelete(item.id)}
+                      title="Xóa"
+                      aria-label={"Xóa " + item.goal}
+                    >
+                      <Icon name="trash" size={17} />
+                    </button>
+                  </div>
+                ) : (
+                  <Icon name="right" size={18} />
+                )}
               </td>
             </tr>
           ))}
