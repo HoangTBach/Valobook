@@ -215,3 +215,93 @@
     height: 26px;
   }
 }
+.operations {
+  display: flex;
+  gap: 8px;
+  position: relative;
+  width: fit-content;
+}
+.operations :is(button, a) {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-8);
+  width: 34px;
+  height: 34px;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-hover);
+  transition: background var(--motion-quick);
+}
+.operations button {
+  color: var(--color-on-active);
+}
+.operations a:hover {
+  background: var(--color-border-hover);
+  color: white;
+}
+.operations button:hover {
+  background: var(--color-active);
+}
+.table[data-manage="true"] tr:hover .operations :is(a, button) {
+  outline: 1px solid var(--color-border-hover);
+}
+.table[data-manage="true"] .summary > div {
+  min-width: 0;
+}
+.table[data-manage="true"] .summary a,
+.table[data-manage="true"] .summary span {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@container (min-width:691px) and (max-width:970px) {
+  .table[data-manage="true"] :is(th, td):nth-child(6) {
+    display: table-cell;
+    width: 84px;
+  }
+  .table[data-manage="true"] th:first-child {
+    width: 30%;
+  }
+  .table[data-manage="true"] th:nth-child(2) {
+    width: 11%;
+  }
+  .table[data-manage="true"] th:nth-child(4) {
+    width: 15%;
+  }
+}
+@container (max-width:690px) {
+  .table[data-manage="true"] :is(th, td):nth-child(6) {
+    display: block;
+    position: absolute;
+    top: 13px;
+    right: 10px;
+  }
+  .table[data-manage="true"] td:first-child {
+    padding-right: 80px;
+  }
+  .table[data-manage="true"] .summary a {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .table[data-manage="true"] .summary {
+    max-width: 100%;
+  }
+  .table[data-manage="true"] td:nth-child(5) {
+    display: none;
+  }
+  .table[data-manage="true"] .cover {
+    width: 44px;
+    height: 38px;
+  }
+}
+
+@container (min-width:691px) {
+  .frame:has(.table[data-manage="true"]) {
+    display: block;
+    flex: none;
+    max-height: none;
+  }
+  .table[data-manage="true"] td {
+    height: clamp(54px, calc(11dvh - 34px), 73px);
+  }
+}

@@ -65,6 +65,19 @@
   max-width: none;
   object-fit: contain;
 }
+.avatarArt {
+  position: absolute;
+  z-index: -1;
+  height: 88%;
+  right: 8%;
+  mask-image: linear-gradient(transparent, black 9%);
+  bottom: 0;
+  width: auto;
+  max-width: 53%;
+  object-fit: contain;
+  object-position: bottom;
+  filter: drop-shadow(0 3px 7px #0d101785);
+}
 .name {
   position: absolute;
   z-index: 1;

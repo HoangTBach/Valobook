@@ -1,4 +1,4 @@
-import { useRef, type SyntheticEvent } from "react";
+import { useLayoutEffect, useRef, type SyntheticEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -31,6 +31,16 @@ export default function Sidebar({
   const { ids, ready } = useSaved();
   const profile = useProfile();
 
+  const savedCount = ids.size;
+  useLayoutEffect(() => {
+    if (!ready) return;
+    try {
+      localStorage.setItem("valobook:saved-count", String(savedCount));
+    } catch {
+      // Nếu trình duyệt chặn bộ nhớ, số thật vẫn được hiển thị sau khi tải.
+    }
+  }, [ready, savedCount]);
+
   function row(item: MenuItem) {
     return (
       <SidebarItem
@@ -39,7 +49,13 @@ export default function Sidebar({
         icon={item.icon}
         label={item.label}
         active={active?.path === item.path}
-        count={item.path === routes.saved && ready ? ids.size : undefined}
+        count={
+          item.path === routes.saved
+            ? ready
+              ? savedCount
+              : "pending"
+            : undefined
+        }
         onSelect={onClose}
       />
     );
@@ -112,11 +128,43 @@ export default function Sidebar({
           {personal
             .filter((item) => profile.active || item.path !== routes.admin)
             .map(row)}
+          {!profile.ready && (
+            <>
+              <span
+                className={s.link}
+                data-pending="manage"
+                aria-disabled="true"
+                aria-current={
+                  active?.path === routes.admin ? "page" : undefined
+                }
+              >
+                <Icon name="grid" />
+                <span className={s.label}>Quản lý lineup</span>
+              </span>
+              <span
+                className={s.link}
+                data-pending="create"
+                aria-disabled="true"
+              >
+                <Icon name="plus" />
+                <span className={s.label}>Thêm lineup</span>
+              </span>
+            </>
+          )}
+          {profile.role === "creator" && (
+            <SidebarItem
+              href={routes.addLineup}
+              label="Thêm lineup"
+              icon="plus"
+              active={path === routes.addLineup}
+              onSelect={onClose}
+            />
+          )}
         </section>
         <PinnedMaps onSelect={onClose} />
       </nav>
       {collapsed && <span className={s.tip} aria-hidden="true" ref={tip} />}
-      <UserMenu onSelect={onClose} />
+      <UserMenu key={profile.uid} onSelect={onClose} />
     </aside>
   );
 }

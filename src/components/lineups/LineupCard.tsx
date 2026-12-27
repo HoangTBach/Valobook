@@ -7,6 +7,18 @@ import type { Lineup } from "@/types/lineup";
 import { sides } from "@/utils/lineups";
 import s from "./LineupCard.module.css";
 
+// Chỉ tám đặc vụ có ảnh toàn thân. Các thẻ còn lại dùng ảnh đại diện có sẵn.
+const portraits = new Set([
+  "brimstone",
+  "fade",
+  "gekko",
+  "kayo",
+  "killjoy",
+  "raze",
+  "sova",
+  "viper",
+]);
+
 export function SideBadge({ side }: { side: string }) {
   return (
     <span className={s.badge} data-side={side}>
@@ -41,6 +53,7 @@ export function Positions({
 }
 type Props = { item: Lineup; saved: boolean; onToggle: (id: string) => void };
 export default function LineupCard({ item, saved, onToggle }: Props) {
+  const full = portraits.has(item.agentSlug);
   return (
     <article className={s.card}>
       <Link href={routes.lineup(item.slug)} prefetch={false} className={s.link}>
@@ -54,12 +67,16 @@ export default function LineupCard({ item, saved, onToggle }: Props) {
             className={s.map}
           />
           <Image
-            src={"/images/portraits/" + item.agentSlug + ".webp"}
+            src={
+              (full ? "/images/portraits/" : "/images/agents/") +
+              item.agentSlug +
+              ".webp"
+            }
             alt=""
-            width={552}
-            height={502}
+            width={full ? 552 : 192}
+            height={full ? 502 : 192}
             unoptimized
-            className={s.agent}
+            className={full ? s.agent : s.avatarArt}
           />
           <SideBadge side={item.side} />
           <span className={s.name}>{item.map}</span>

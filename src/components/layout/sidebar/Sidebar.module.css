@@ -54,6 +54,17 @@
   scrollbar-width: thin;
   scrollbar-color: var(--color-border) transparent;
 }
+.scroll [data-pending="manage"] {
+  display: var(--vb-preview-manage, none);
+  cursor: progress;
+}
+.scroll [data-pending="create"] {
+  display: var(--vb-preview-create, none);
+  cursor: progress;
+}
+.count[aria-busy="true"]::before {
+  content: var(--vb-saved-total, "…");
+}
 .group {
   display: flex;
   flex-direction: column;
@@ -201,7 +212,15 @@
   color: var(--color-text-primary);
   font-weight: 600;
 }
+.separator {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  margin: var(--space-6) 0;
+}
 .signOut {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   width: 100%;
   height: 40px;
   background: var(--color-active);
@@ -355,4 +374,33 @@
     height: 19px;
     line-height: 19px;
   }
+}
+.loginLink {
+  color: inherit;
+  background: transparent;
+}
+.menuAction {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: var(--radius-8);
+  padding: 10px 12px;
+}
+.menuAction:hover {
+  background: var(--color-bg-hover);
+  color: white;
+}
+.identity strong {
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 110px;
+  text-overflow: ellipsis;
+}
+.accountInfo {
+  overflow-wrap: anywhere;
 }

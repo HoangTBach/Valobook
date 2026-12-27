@@ -1,12 +1,18 @@
+import Link from "next/link";
+import { routes } from "@/constants/routes";
 import Image from "next/image";
 import { useProfile } from "@/hooks/useProfile";
 import { useState, useRef, useEffect } from "react";
-import { profile } from "@/constants/navigation";
+
+import { LogOut } from "lucide-react";
+import EditProfile from "./EditProfile";
 import Icon from "@/components/ui/Icon";
 import s from "./Sidebar.module.css";
 export default function UserMenu({ onSelect }: { onSelect?: () => void }) {
-  const { active, signIn, signOut } = useProfile();
+  const profile = useProfile();
+  const { uid, signOut, ready } = profile;
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
   const account = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -21,22 +27,20 @@ export default function UserMenu({ onSelect }: { onSelect?: () => void }) {
       document.removeEventListener("focusin", outside);
     };
   }, [open]);
-  if (!active)
+  if (!ready) return <div className={s.account} aria-busy="true" />;
+  if (!uid)
     return (
       <div className={s.account}>
-        <button
-          type="button"
-          className={s.link}
+        <Link
+          href={routes.login}
+          prefetch={false}
+          className={s.link + " " + s.loginLink}
           aria-label="Đăng nhập"
-          title="Đăng nhập bằng tài khoản mẫu"
-          onClick={() => {
-            signIn();
-            onSelect?.();
-          }}
+          onClick={onSelect}
         >
           <Icon name="agents" />
           <span className={s.label}>Đăng nhập</span>
-        </button>
+        </Link>
       </div>
     );
   return (
@@ -69,7 +73,7 @@ export default function UserMenu({ onSelect }: { onSelect?: () => void }) {
         />
         <span className={s.identity}>
           <strong>{profile.name}</strong>
-          <small>{profile.role}</small>
+          <small>{profile.roleLabel}</small>
         </span>
         <Icon name="down" />
       </button>
@@ -82,8 +86,34 @@ export default function UserMenu({ onSelect }: { onSelect?: () => void }) {
         <div className={s.accountInfo}>
           <strong>{profile.name}</strong>
           <span aria-hidden="true"> · </span>
-          {profile.role}
+          {profile.roleLabel}
         </div>
+        <button
+          type="button"
+          className={s.menuAction}
+          aria-haspopup="dialog"
+          onClick={() => {
+            setOpen(false);
+            setEditing(true);
+          }}
+        >
+          <Icon name="edit" size={16} />
+          Chỉnh sửa thông tin
+        </button>
+        {profile.canCreate && (
+          <Link
+            className={s.menuAction}
+            href={routes.password}
+            onClick={() => {
+              setOpen(false);
+              onSelect?.();
+            }}
+          >
+            <Icon name="lock" size={16} />
+            Đổi mật khẩu
+          </Link>
+        )}
+        <hr className={s.separator} />
         <button
           type="button"
           className={s.signOut}
@@ -93,9 +123,20 @@ export default function UserMenu({ onSelect }: { onSelect?: () => void }) {
             onSelect?.();
           }}
         >
+          <LogOut size={16} aria-hidden />
           Đăng xuất
         </button>
       </div>
+      {editing && (
+        <EditProfile
+          close={() => {
+            setEditing(false);
+            requestAnimationFrame(() =>
+              trigger.current?.focus({ preventScroll: true }),
+            );
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -13,7 +13,7 @@ import { useSaved } from "@/hooks/useSaved";
 import { emptyFilters, matchesFilters, paginate } from "@/utils/lineups";
 import { lineupSearch } from "@/utils/search";
 import type { Filters, View } from "@/types/lineup";
-import lineups from "@/data/lineups.json";
+import { useLineups } from "./LineupProvider";
 import Icon from "@/components/ui/Icon";
 import LineupCard from "./LineupCard";
 import LineupTable from "./LineupTable";
@@ -29,8 +29,9 @@ function subscribe(fn: () => void) {
 type Props = { savedOnly?: boolean };
 export default function LineupBrowser({ savedOnly = false }: Props) {
   const { ids, toggle, ready } = useSaved();
-  const pending = savedOnly && !ready;
-  const { active } = useProfile();
+  const { entries: lineups, loading, problem, reload } = useLineups();
+  const pending = loading || (savedOnly && !ready);
+  const { canCreate } = useProfile();
   const params = useSearchParams();
   const urlQuery = (params.get("q") ?? "").slice(0, 100);
   const [query, setQuery] = useOptimistic(urlQuery);
@@ -103,7 +104,7 @@ export default function LineupBrowser({ savedOnly = false }: Props) {
             {result.total} lineup
           </span>
         )}
-        {active && !term && (
+        {canCreate && !term && (
           <Link className={s.add} prefetch={false} href={routes.addLineup}>
             <Icon name="plus" size={18} />
             Thêm lineup
@@ -125,16 +126,22 @@ export default function LineupBrowser({ savedOnly = false }: Props) {
               filters[key] && (
                 <button key={key} type="button" onClick={() => filter(key, "")}>
                   {filters[key]}
-                  {key === "site" && " Site"}
+                  {key === "site" && filters[key] !== "Mid" && " Site"}
                   <Icon name="close" size={15} />
                 </button>
               ),
           )}
         </div>
       )}
-      {pending ? (
+      {problem ? (
+        <div className={s.empty} role="alert">
+          <Icon name="redo" size={28} />
+          <h2>{problem}</h2>
+          <button onClick={reload}>Thử lại</button>
+        </div>
+      ) : pending ? (
         <div className={s.loading} role="status">
-          Đang tải danh sách đã lưu…
+          {savedOnly ? "Đang tải danh sách đã lưu…" : "Đang tải lineup…"}
         </div>
       ) : !result.total ? (
         <div className={s.empty}>

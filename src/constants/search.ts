@@ -1,4 +1,4 @@
-import lineups from "@/data/lineups.json";
+import type { Lineup } from "@/types/lineup";
 import { routes } from "./routes";
 import { menu } from "./navigation";
 import { maps, mapImage } from "./maps";
@@ -20,7 +20,7 @@ export const quickLinks = [
   );
 
 // Danh mục gợi ý tìm kiếm chung.
-const agentNames = [
+export const agentNames = [
   "Astra",
   "Breach",
   "Brimstone",
@@ -112,23 +112,33 @@ const mapLinks: SearchItem[] = maps.map((map) => ({
   keywords: map.isCompetitive ? "competitive xếp hạng" : "",
 }));
 
-const lineupLinks: SearchItem[] = lineups.map(
-  ({ slug, agent, map, mapSlug, fromPos, toPos, skill, goal, agentSlug }) => ({
-    label: [agent, map, toPos].join(" · "),
-    kind: "Lineup",
-    icon: "lineups",
-    path: routes.lineup(slug),
-    image: mapImage(mapSlug),
-    keywords: [goal, fromPos, skill, aliases[agentSlug]].join(" "),
-  }),
-);
+export function searchItemsFor(lineups: Lineup[], admin: boolean) {
+  const lineupLinks: SearchItem[] = lineups.map(
+    ({
+      slug,
+      agent,
+      map,
+      mapSlug,
+      fromPos,
+      toPos,
+      skill,
+      goal,
+      agentSlug,
+    }) => ({
+      label: [agent, map, toPos].join(" · "),
+      kind: "Lineup",
+      icon: "lineups",
+      path: routes.lineup(slug),
+      image: mapImage(mapSlug),
+      keywords: [goal, fromPos, skill, aliases[agentSlug]].join(" "),
+    }),
+  );
 
-export const searchItems: SearchItem[] = [
-  ...links,
-  ...agents,
-  ...mapLinks,
-  ...weapons,
-  ...lineupLinks,
-];
-const byPath = new Map(searchItems.map((item) => [item.path, item]));
-export const itemFor = (path: string) => byPath.get(path);
+  return [
+    ...links.filter((link) => admin || link.path !== routes.admin),
+    ...agents,
+    ...mapLinks,
+    ...weapons,
+    ...lineupLinks,
+  ];
+}
