@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useProfile } from "@/hooks/useProfile";
 import { useLineups } from "@/components/lineups/LineupProvider";
@@ -15,11 +15,20 @@ export default function Access({
   create?: boolean;
 }) {
   const { loading, problem, reload } = useLineups();
-  const { uid, ready, active, canCreate, error, signOut } = useProfile();
+  const { uid, ready, active, canCreate, error, signingOut, signOut } =
+    useProfile();
   const router = useRouter();
+  const path = usePathname();
   useEffect(() => {
-    if (ready && !uid) router.replace(routes.login);
-  }, [uid, ready, router]);
+    if (ready && !uid && !signingOut && path.startsWith("/admin/"))
+      router.replace(routes.login);
+  }, [uid, ready, router, path, signingOut]);
+  if (signingOut)
+    return (
+      <p role="status" className={s.wait}>
+        Đang đăng xuất…
+      </p>
+    );
   if (!ready || !uid)
     return (
       <p role="status" className={s.wait}>

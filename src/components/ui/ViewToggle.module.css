@@ -1,0 +1,26 @@
+.root {
+  display: flex;
+  align-items: stretch;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  height: var(--filter-height, 42px);
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-muted);
+}
+.root button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  border-radius: 6px;
+  transition:
+    background 0.16s,
+    color 0.16s;
+}
+.root button[aria-pressed="true"],
+.root button:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}

@@ -8,6 +8,9 @@ import { emptyFilters, matchesFilters, paginate } from "@/utils/lineups";
 import { lineupSearch } from "@/utils/search";
 import { sortLineups } from "@/utils/management";
 import { useLineups } from "@/components/lineups/LineupProvider";
+import LineupCard from "../lineups/LineupCard";
+import ViewToggle from "../ui/ViewToggle";
+import type { View } from "@/types/lineup";
 import LineupTable from "@/components/lineups/LineupTable";
 import FilterDropdown from "@/components/lineups/FilterDropdown";
 import Icon from "@/components/ui/Icon";
@@ -21,6 +24,7 @@ export default function Management() {
   const { entries } = useLineups();
   const [query, setQuery] = useState(""),
     [sort, setSort] = useState("new");
+  const [view, setView] = useState<View>("list");
   const [page, setPage] = useState(1);
   const [filters, setFilters] = useState<Filters>(emptyFilters);
   const [deleting, setDeleting] = useState<Entry>();
@@ -29,7 +33,7 @@ export default function Management() {
     entries.filter((row) => matchesFilters(row, filters) && test(row)),
     sort,
   );
-  const result = paginate(filtered, "list", page);
+  const result = paginate(filtered, view, page);
   function change(field: keyof Filters, value: string) {
     setPage(1);
     setFilters({ ...filters, [field]: value });
@@ -82,6 +86,7 @@ export default function Management() {
           </div>
           {(["map", "agent", "side"] as const).map((field) => (
             <FilterDropdown
+              admin
               key={field}
               field={field}
               change={change}
@@ -89,29 +94,53 @@ export default function Management() {
             />
           ))}
         </div>
-        <Dropdown
-          className={s.sort}
-          kind="sort"
-          label="Sắp xếp"
-          value={sort}
-          options={[
-            { value: "new", label: "Mới nhất" },
-            { value: "old", label: "Cũ nhất" },
-            { value: "name", label: "Tên A–Z" },
-            { value: "edited", label: "Vừa sửa" },
-          ]}
-          change={(value) => {
-            setSort(value);
-            setPage(1);
-          }}
-        />
+        <div className={s.displayTools}>
+          <Dropdown
+            className={s.sort}
+            kind="sort"
+            label="Sắp xếp"
+            value={sort}
+            options={[
+              { value: "new", label: "Mới nhất" },
+              { value: "old", label: "Cũ nhất" },
+              { value: "name", label: "Tên A–Z" },
+              { value: "edited", label: "Vừa sửa" },
+            ]}
+            change={(value) => {
+              setSort(value);
+              setPage(1);
+            }}
+          />
+          <ViewToggle
+            value={view}
+            onChange={(v) => {
+              setView(v);
+              setPage(1);
+            }}
+          />
+        </div>
       </div>
       {result.total ? (
         <>
-          <LineupTable
-            items={result.items}
-            onDelete={(id) => setDeleting(entries.find((e) => e.id === id))}
-          />
+          {view === "grid" ? (
+            <div className={b.grid} key={result.page}>
+              {result.items.map((item) => (
+                <LineupCard
+                  key={item.id}
+                  item={item}
+                  onDelete={(id) =>
+                    setDeleting(entries.find((row) => row.id === id))
+                  }
+                />
+              ))}
+            </div>
+          ) : (
+            <LineupTable
+              key={result.page}
+              items={result.items}
+              onDelete={(id) => setDeleting(entries.find((e) => e.id === id))}
+            />
+          )}
           <footer className={b.footer + " " + s.footer}>
             <span>
               Hiển thị {result.first}–{result.last} trong {result.total} lineup

@@ -66,7 +66,7 @@
 .tile {
   position: relative;
   isolation: isolate;
-  height: 90px;
+  height: var(--tile-height, 90px);
   padding: 16px;
   border: 1px solid var(--color-border-hover);
   border-radius: 11px;

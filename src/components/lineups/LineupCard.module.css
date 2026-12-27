@@ -328,3 +328,15 @@
     white-space: nowrap;
   }
 }
+.card .edit {
+  right: 54px;
+  pointer-events: none;
+}
+.link:hover + .edit {
+  background: var(--color-bg-hover);
+  color: var(--color-primary);
+}
+.card .trash:hover {
+  background: var(--color-active);
+  color: var(--color-on-active);
+}

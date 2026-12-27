@@ -188,6 +188,19 @@
   text-align: center;
   color: var(--color-text-muted);
 }
+@media (min-width: 821px) {
+  .page {
+    height: calc(100dvh - var(--header-height));
+  }
+  .page > .grid {
+    flex-shrink: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-hover) transparent;
+    overscroll-behavior: contain;
+  }
+}
 /* Chia phần còn lại của màn hình cho hai hàng thẻ. Cho phép cuộn khi nội dung thật sự cần thêm chỗ. */
 @media (min-width: 1000px) {
   .page {
@@ -202,7 +215,7 @@
     gap: clamp(12px, calc(3dvh - 9px), 20px);
   }
   .grid:has(> article:nth-child(4)) {
-    flex: 1 0 auto;
+    flex: 1 1 auto;
     max-height: 640px;
   }
   .footer {

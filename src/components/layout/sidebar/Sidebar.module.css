@@ -73,6 +73,17 @@
 .group + .group {
   margin-top: var(--section);
 }
+@media (min-width: 821px) {
+  .sidebar:has(.adminGroup) {
+    --row: clamp(31px, calc(3dvh + 9px), var(--control-height));
+    --gap: clamp(2px, calc(1.5dvh - 10px), 6px);
+    --section: clamp(7px, calc(4dvh - 22px), 21px);
+  }
+  .sidebar:has(.adminGroup) .group h2 {
+    line-height: clamp(18px, calc(3dvh - 4px), 24px);
+    max-height: clamp(18px, calc(3dvh - 4px), 24px);
+  }
+}
 .group:last-child {
   border-top: 1px solid var(--color-border);
   padding-top: var(--section);

@@ -1,7 +1,7 @@
 import type { Lineup } from "@/types/lineup";
 import { routes } from "./routes";
 import { menu } from "./navigation";
-import { maps, mapImage } from "./maps";
+import type { MapRecord } from "../types/map";
 import type { SearchItem } from "../types/search";
 
 const links: SearchItem[] = menu.map((item) => ({
@@ -103,16 +103,21 @@ const weapons: SearchItem[] = weaponNames.map((label) => {
     keywords: "súng " + (aliases[slug] ?? ""),
   };
 });
-const mapLinks: SearchItem[] = maps.map((map) => ({
-  label: map.name,
-  kind: "Bản đồ",
-  icon: "maps",
-  path: routes.map(map.slug),
-  image: mapImage(map.slug),
-  keywords: map.isCompetitive ? "competitive xếp hạng" : "",
-}));
+export function searchItemsFor(
+  lineups: Lineup[],
+  admin: boolean,
+  maps: MapRecord[],
+  mapImage: (slug: string) => string,
+) {
+  const mapLinks: SearchItem[] = maps.map((map) => ({
+    label: map.name,
+    kind: "Bản đồ",
+    icon: "maps",
+    path: routes.map(map.slug),
+    image: mapImage(map.slug),
+    keywords: map.is_competitive ? "competitive xếp hạng" : "",
+  }));
 
-export function searchItemsFor(lineups: Lineup[], admin: boolean) {
   const lineupLinks: SearchItem[] = lineups.map(
     ({
       slug,
@@ -135,7 +140,7 @@ export function searchItemsFor(lineups: Lineup[], admin: boolean) {
   );
 
   return [
-    ...links.filter((link) => admin || link.path !== routes.admin),
+    ...links.filter((link) => admin || !link.path.startsWith("/admin/")),
     ...agents,
     ...mapLinks,
     ...weapons,

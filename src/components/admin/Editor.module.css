@@ -294,10 +294,19 @@
   margin-bottom: -4px;
 }
 .position h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-size: 16px;
 }
+.position h3 span {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
 .position button {
-  color: var(--color-on-active);
+  background: transparent;
+  padding: 6px 0;
+  color: var(--color-text-secondary);
   font-size: 13px;
   gap: 6px;
   font-weight: 600;
@@ -618,11 +627,53 @@
   padding: 10px 14px;
   color: var(--color-text-muted);
 }
-.pinMode button {
+.pinChoice {
+  position: relative;
   flex: 1;
-  font-size: 12px;
   min-width: 0;
 }
+.pinMode button {
+  width: 100%;
+  font-size: 12px;
+}
+.pinName {
+  position: absolute;
+  left: 15px;
+  right: 15px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-secondary);
+  cursor: text;
+  border-bottom: 1px dashed var(--color-border-hover);
+}
+.pinName:focus-within {
+  border-color: var(--color-text-primary);
+}
+.pinName input {
+  width: 100%;
+  min-width: 0;
+  height: 19px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  outline: none;
+  caret-color: auto;
+  text-overflow: ellipsis;
+}
+.pinName svg {
+  flex: none;
+}
+@media (max-width: 475px) {
+  .pinName {
+    left: 10px;
+    right: 10px;
+    bottom: 9px;
+  }
+}
+
 .pinMode strong {
   display: block;
   font-size: 14px;
@@ -1048,9 +1099,9 @@
   inset: 0;
   margin: auto;
   box-sizing: border-box;
-  width: 24px;
-  height: 24px;
-  border: 2px solid rgb(216, 50, 50);
+  width: 16px;
+  height: 16px;
+  border: 2px solid white;
   border-radius: 50%;
   box-shadow: 0 0 0 1px #0d1017cc;
   pointer-events: none;
@@ -1142,6 +1193,7 @@
 .location .panelHead h2 svg {
   color: var(--color-primary);
 }
+.position h3 span,
 .location .panelHead > span {
   display: inline-flex;
   align-items: center;
@@ -1150,6 +1202,7 @@
   background: var(--color-bg-hover);
   font-size: 12px;
 }
+.position h3 span[data-complete="true"],
 .location .panelHead > span[data-complete="true"] {
   color: var(--color-success);
   background: var(--color-defense-active);
@@ -1217,9 +1270,63 @@
   gap: 6px;
   align-items: center;
 }
-.pinMode button > span {
-  justify-content: space-between;
+.pinMode button > span > span:nth-child(2) {
+  margin-left: auto;
 }
+.pinMode button[data-kind="from"] > span > span {
+  color: var(--color-success);
+}
+.pinMode button[data-kind="to"] > span > span {
+  color: var(--color-on-active);
+}
+.pinActions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+}
+.pinActions > span {
+  margin-right: auto;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.pinTool {
+  display: grid;
+  place-items: center;
+  color: var(--color-text-secondary);
+  width: 32px;
+  flex: none;
+  height: 32px;
+  border-radius: 7px;
+  background: var(--color-bg-hover);
+}
+.pinTool:hover:enabled {
+  color: white;
+  background: var(--color-border-hover);
+}
+.pinTool:disabled {
+  opacity: 0.4;
+}
+@media (max-width: 475px) {
+  .pinMode button {
+    padding: 9px;
+  }
+  .pinActions {
+    flex-wrap: wrap;
+  }
+  .pinActions > span {
+    flex: 1 0 100%;
+  }
+  .pinActions button:last-child {
+    margin-left: auto;
+  }
+}
+@container (max-width:355px) {
+  .position h3 span {
+    display: none;
+  }
+}
+
 .mapButton:hover {
   border-color: var(--color-focus);
 }
@@ -1412,5 +1519,136 @@
   }
   .stepRow button:hover {
     box-shadow: 0 0 0 2px var(--color-active);
+  }
+}
+
+/* Giữ thanh lưu và thanh tiêu đề cố định, chỉ cuộn phần nội dung dài. */
+@media (min-width: 821px) {
+  .createWrap,
+  .editWrap {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  .editWrap {
+    height: calc(100dvh - var(--header-height));
+  }
+  .bar,
+  .top,
+  .foot,
+  .error {
+    flex: none;
+  }
+  .bar > div {
+    height: clamp(52px, calc(7dvh + 2px), 68px);
+  }
+  .shell {
+    --row-gap: clamp(8px, calc(3.25dvh - 16.5px), 18px);
+    --control-height: clamp(36px, calc(3.2dvh + 13px), 44px);
+    --tile-height: clamp(64px, calc(10dvh - 8px), 90px);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+    flex: 1;
+    padding-block: clamp(8px, calc(5dvh - 28px), 24px);
+  }
+  .top {
+    margin-bottom: var(--row-gap);
+  }
+  .panes {
+    min-height: 0;
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .panes > .stack,
+  .panes > .stepPanel {
+    min-height: 0;
+    max-height: 100%;
+    overflow: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+  }
+  .panes > .stack > *,
+  .stepPanel > :not(.drop) {
+    flex-shrink: 0;
+  }
+  .panes > .stepPanel .drop {
+    min-height: 192px;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .drop .mark {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .panes .panel {
+    padding: clamp(13px, calc(4dvh - 16px), 24px);
+    gap: var(--row-gap);
+  }
+  .position {
+    padding-top: var(--row-gap);
+    margin: 0;
+  }
+  .field,
+  .note {
+    gap: clamp(3px, calc(1.6dvh - 8.5px), 7px);
+  }
+  .field > input,
+  .field .video input,
+  .choices {
+    height: var(--control-height);
+  }
+  .swap {
+    margin-block: calc((var(--control-height) - 34px) / 2);
+  }
+  .choices:is([data-kind="charge"], [data-kind="bounce"]) {
+    height: calc(var(--control-height) + 10px);
+  }
+  .foot {
+    padding-top: clamp(4px, calc(4dvh - 25px), 14px);
+  }
+}
+@media (min-width: 821px) {
+  @container (max-width:875px) {
+    .panes {
+      grid-template-rows: auto auto;
+      overflow: auto;
+      scrollbar-width: thin;
+    }
+    .panes > .stack,
+    .panes > .stepPanel {
+      overflow: visible;
+      max-height: none;
+    }
+  }
+}
+@media (min-width: 876px) and (max-height: 849px) {
+  .top h1 {
+    font-size: 26px;
+    line-height: 34px;
+  }
+  .tools button {
+    height: 38px;
+    min-height: 38px;
+  }
+  .panes .panel h2 {
+    font-size: 17px;
+    line-height: 22px;
+  }
+  .position button {
+    padding-block: 4px;
+  }
+  .tabs button {
+    height: 38px;
+  }
+  .stats {
+    padding-block: 7px;
+  }
+  .note textarea {
+    height: 72px;
+  }
+  .foot {
+    font-size: 12px;
+    line-height: 17px;
   }
 }

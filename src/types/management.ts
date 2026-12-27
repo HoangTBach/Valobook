@@ -18,6 +18,9 @@ export type Draft = Lineup & {
   steps: GuideStep[];
 };
 export type Entry = Draft & {
+  map_id?: string;
+  from_position_id?: string | null;
+  to_position_id?: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

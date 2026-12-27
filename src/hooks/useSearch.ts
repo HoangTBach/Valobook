@@ -1,6 +1,7 @@
 "use client";
 import { useState, useSyncExternalStore, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { useMaps } from "@/components/maps/MapProvider";
 import { searchItemsFor } from "@/constants/search";
 import { useProfile } from "@/hooks/useProfile";
 import { useLineups } from "@/components/lineups/LineupProvider";
@@ -10,15 +11,16 @@ import type { SearchItem } from "@/types/search";
 
 const history = storage("valobook:search-history:v1");
 export function useSearch() {
-  const { entries } = useLineups();
+  const { published } = useLineups();
+  const { visible, image } = useMaps();
   const profile = useProfile();
   const { search, byPath } = useMemo(() => {
-    const items = searchItemsFor(entries, profile.active);
+    const items = searchItemsFor(published, profile.active, visible, image);
     return {
       search: createSearch(items),
       byPath: new Map(items.map((i) => [i.path, i])),
     };
-  }, [entries, profile.active]);
+  }, [published, profile.active, visible, image]);
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);

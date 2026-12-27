@@ -31,7 +31,7 @@ export default function SidebarItem({
       aria-current={active ? "page" : undefined}
     >
       {image ? (
-        <Image src={image} width={36} height={26} alt="" />
+        <Image unoptimized src={image} width={36} height={26} alt="" />
       ) : (
         icon && <Icon name={icon} />
       )}

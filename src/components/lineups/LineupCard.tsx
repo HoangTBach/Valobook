@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Icon from "@/components/ui/Icon";
 import { routes } from "@/constants/routes";
-import { mapImage } from "@/constants/maps";
+import { useMaps } from "@/components/maps/MapProvider";
 import type { Lineup } from "@/types/lineup";
 import { sides } from "@/utils/lineups";
 import s from "./LineupCard.module.css";
@@ -51,12 +51,21 @@ export function Positions({
     </span>
   );
 }
-type Props = { item: Lineup; saved: boolean; onToggle: (id: string) => void };
-export default function LineupCard({ item, saved, onToggle }: Props) {
+type Props = { item: Lineup } & (
+  | { saved: boolean; onToggle: (id: string) => void; onDelete?: never }
+  | { onDelete: (id: string) => void; saved?: never; onToggle?: never }
+);
+export default function LineupCard({ item, saved, onToggle, onDelete }: Props) {
+  const { image: mapImage } = useMaps();
   const full = portraits.has(item.agentSlug);
   return (
     <article className={s.card}>
-      <Link href={routes.lineup(item.slug)} prefetch={false} className={s.link}>
+      <Link
+        href={onDelete ? routes.editLineup(item.id) : routes.lineup(item.slug)}
+        aria-label={onDelete ? "Chỉnh sửa " + item.goal : undefined}
+        prefetch={false}
+        className={s.link}
+      >
         <div className={s.hero}>
           <Image
             src={mapImage(item.mapSlug)}
@@ -91,16 +100,35 @@ export default function LineupCard({ item, saved, onToggle }: Props) {
           <Positions item={item} />
         </div>
       </Link>
-      <button
-        type="button"
-        className={s.bookmark}
-        aria-label={(saved ? "Bỏ lưu " : "Lưu ") + item.goal + " · " + item.map}
-        title={saved ? "Bỏ lưu" : "Lưu lineup"}
-        aria-pressed={saved}
-        onClick={() => onToggle(item.id)}
-      >
-        <Icon name={saved ? "bookmarked" : "bookmark"} size={17} />
-      </button>
+      {onDelete ? (
+        <>
+          <span className={s.bookmark + " " + s.edit} aria-hidden>
+            <Icon name="edit" size={16} />
+          </span>
+          <button
+            type="button"
+            className={s.bookmark + " " + s.trash}
+            aria-label={"Xóa " + item.goal}
+            title="Xóa lineup"
+            onClick={() => onDelete(item.id)}
+          >
+            <Icon name="trash" size={16} />
+          </button>
+        </>
+      ) : (
+        <button
+          type="button"
+          className={s.bookmark}
+          aria-label={
+            (saved ? "Bỏ lưu " : "Lưu ") + item.goal + " · " + item.map
+          }
+          title={saved ? "Bỏ lưu" : "Lưu lineup"}
+          aria-pressed={saved}
+          onClick={() => onToggle(item.id)}
+        >
+          <Icon name={saved ? "bookmarked" : "bookmark"} size={17} />
+        </button>
+      )}
     </article>
   );
 }

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { routes } from "@/constants/routes";
-import { mapImage } from "@/constants/maps";
+import { useMaps } from "@/components/maps/MapProvider";
 import Icon from "@/components/ui/Icon";
 import type { Lineup } from "@/types/lineup";
 import { Positions, SideBadge, Skill } from "./LineupCard";
@@ -14,6 +14,7 @@ export default function LineupTable({
   items: Lineup[];
   onDelete?: (id: string) => void;
 }) {
+  const { image: mapImage } = useMaps();
   return (
     <div className={s.frame}>
       <table

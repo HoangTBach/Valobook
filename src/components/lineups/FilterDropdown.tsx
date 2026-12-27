@@ -1,8 +1,7 @@
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import Icon, { type IconName } from "@/components/ui/Icon";
-import { mapImage } from "@/constants/maps";
-import lineups from "@/data/lineups.json";
+import { useMaps } from "@/components/maps/MapProvider";
 import { useLineups } from "./LineupProvider";
 import type { Lineup, Filters } from "@/types/lineup";
 import { sides } from "@/utils/lineups";
@@ -24,14 +23,6 @@ const icons: Record<Field, IconName> = {
   site: "marker",
   side: "target",
 };
-function values(key: Field, rows: Lineup[] = lineups) {
-  return [...new Set(rows.map((item) => item[key]))].sort();
-}
-const options = {
-  map: values("map"),
-  site: [...values("site"), "Mid"],
-  side: Object.keys(sides),
-};
 function labelFor(field: Field, value: string) {
   if (!value)
     return field === "side"
@@ -49,8 +40,9 @@ function OptionArt({
   value: string;
   rows: Lineup[];
 }) {
-  const item = rows.find((item) => item[field] === value);
-  if (item && field === "map")
+  const { maps, image: mapImage } = useMaps();
+  const map = field === "map" && maps.find((item) => item.name === value);
+  if (map)
     return (
       <Image
         className={s.thumb}
@@ -58,9 +50,10 @@ function OptionArt({
         height={26}
         unoptimized
         alt=""
-        src={mapImage(item.mapSlug)}
+        src={mapImage(map.slug)}
       />
     );
+  const item = rows.find((item) => item[field] === value);
   if (item && (field === "agent" || field === "skill"))
     return (
       <Image
@@ -85,21 +78,35 @@ function OptionArt({
   );
 }
 type Props = {
+  admin?: boolean;
   field: Field;
   value: string;
   change: (key: Field, value: string) => void;
 };
-export default function FilterDropdown({ field, value, change }: Props) {
+export default function FilterDropdown({
+  field,
+  value,
+  change,
+  admin = false,
+}: Props) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const { entries } = useLineups();
-  const dynamic = field === "agent" || field === "skill";
-  const rows = dynamic ? entries : lineups;
-  const choices = dynamic ? values(field, rows) : options[field];
+  const { entries, published } = useLineups();
+  const { maps, visible } = useMaps();
+  const rows = admin ? entries : published;
+  const catalog = admin ? maps : visible;
+  const choices =
+    field === "side"
+      ? Object.keys(sides)
+      : field === "map"
+        ? catalog.map((map) => map.name)
+        : field === "site"
+          ? [...new Set(catalog.flatMap((map) => map.sites))].sort()
+          : [...new Set(rows.map((row) => row[field]))].sort();
   const searchable = choices.length > 5;
   const term = normalize(query);
   const matches = term

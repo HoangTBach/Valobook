@@ -2,12 +2,14 @@
 import {
   createContext,
   useContext,
+  useMemo,
   useState,
   useCallback,
   useEffect,
   useRef,
   type ReactNode,
 } from "react";
+import { useMaps } from "@/components/maps/MapProvider";
 import { useProfile } from "@/hooks/useProfile";
 import { configured } from "@/lib/supabase/client";
 import {
@@ -19,6 +21,7 @@ import type { Entry } from "@/types/management";
 
 type State = {
   entries: Entry[];
+  published: Entry[];
   loading: boolean;
   problem: string;
   reload: () => void;
@@ -35,7 +38,12 @@ export function useLineups() {
 }
 export default function LineupProvider({ children }: { children: ReactNode }) {
   const profile = useProfile();
+  const catalog = useMaps();
   const [entries, setEntries] = useState<Entry[]>([]);
+  const published = useMemo(() => {
+    const active = new Set(catalog.visible.map((map) => map.slug));
+    return entries.filter((entry) => active.has(entry.mapSlug));
+  }, [entries, catalog.visible]);
   const [loading, setLoading] = useState(configured);
   const [problem, setProblem] = useState(
     configured ? "" : "Thư viện tạm thời chưa khả dụng.",
@@ -92,7 +100,7 @@ export default function LineupProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("online", reload);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [reload]);
+  }, [reload, profile.active]);
   useEffect(() => {
     if (!notice || restoring) return;
     const id = window.setTimeout(
@@ -140,9 +148,13 @@ export default function LineupProvider({ children }: { children: ReactNode }) {
     <Context.Provider
       value={{
         entries,
-        loading,
-        problem,
-        reload,
+        published,
+        loading: loading || catalog.loading,
+        problem: problem || catalog.problem,
+        reload: () => {
+          if (catalog.problem) void catalog.reload();
+          reload();
+        },
 
         sync,
         remove,

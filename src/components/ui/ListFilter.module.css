@@ -1,0 +1,17 @@
+.filter {
+  min-width: 0;
+  --input: var(--color-bg-primary);
+  --stroke: #343e50;
+  --control-height: var(--filter-height, 40px);
+}
+.filter [data-kind="filter"] > button {
+  gap: 6px;
+  padding-inline: 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.filter [data-kind="filter"] > button span:first-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

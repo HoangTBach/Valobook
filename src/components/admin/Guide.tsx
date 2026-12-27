@@ -8,9 +8,12 @@ import {
   type KeyboardEvent,
 } from "react";
 import Image from "next/image";
-import { Search } from "lucide-react";
+import { Search, RotateCcw, X, Pencil } from "lucide-react";
 import Icon from "@/components/ui/Icon";
-import { mapImage } from "@/constants/maps";
+import { useMaps } from "@/components/maps/MapProvider";
+import { freePinName, findPoint } from "@/utils/maps";
+import { mapUrl } from "@/lib/supabase/maps";
+import RadarBoard from "@/components/maps/RadarBoard";
 import { stepUrl } from "@/lib/supabase/lineups";
 import { chargeLabels, pointAt, stepTitles } from "@/utils/management";
 import type {
@@ -107,7 +110,9 @@ export function GuidePhoto({
   step,
   file,
   aim = false,
+  cover = false,
 }: {
+  cover?: boolean;
   step: GuideStep;
   file?: File;
   aim?: boolean;
@@ -145,6 +150,18 @@ export function GuidePhoto({
   if (!ref) return <span>Chưa có ảnh</span>;
   if (source?.ref !== ref) return <span>Đang tải ảnh…</span>;
   if (!source.url) return <span>Không tải được ảnh</span>;
+  if (cover)
+    return (
+      <Image
+        src={source.url}
+        fill
+        alt=""
+        onError={() => setSource({ ref, url: "" })}
+        unoptimized
+        draggable={false}
+        style={{ objectFit: "cover" }}
+      />
+    );
   const pin = step.pin;
   const scale = aim ? magnification(step) : 0;
   return (
@@ -446,7 +463,9 @@ export function Preview({
   files,
   close,
   initial,
+  reading = false,
 }: {
+  reading?: boolean;
   data: Draft;
   files: PendingFiles;
   close: () => void;
@@ -456,8 +475,12 @@ export function Preview({
   const [zoom, setZoom] = useState(false);
   const step = data.steps[tab];
   return (
-    <Dialog title="Xem trước" width={680} close={close}>
-      <h2>Xem trước</h2>
+    <Dialog
+      title={reading ? "Hướng dẫn lineup" : "Xem trước"}
+      width={680}
+      close={close}
+    >
+      <h2>{reading ? "Hướng dẫn lineup" : "Xem trước"}</h2>
       <div className={s.person}>
         <Image
           unoptimized
@@ -503,7 +526,7 @@ export function Preview({
       <p className={s.description}>{step.text || "Chưa có mô tả."}</p>
       <div className={a.end}>
         <button className={a.secondary} onClick={close}>
-          Tiếp tục sửa
+          {reading ? "Đóng hướng dẫn" : "Tiếp tục sửa"}
         </button>
       </div>
       {zoom && (
@@ -518,9 +541,11 @@ export function Preview({
   );
 }
 export function RadarMap({ slug, pins }: { slug: string; pins: Pins }) {
+  const { maps } = useMaps();
+  const radar = maps.find((m) => m.slug === slug)?.minimap;
   return (
     <span aria-hidden="true" className={s.radarArt}>
-      <Image unoptimized fill src={"/images/radar/" + slug + ".png"} alt="" />
+      {radar && <Image unoptimized fill src={mapUrl(radar)} alt="" />}
       {pins.from && pins.to && (
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <line
@@ -552,58 +577,129 @@ export function MapPicker({
   close,
 }: {
   data: Draft;
-  apply: (pins: Pins) => void;
+  apply: (fields: Pick<Draft, "pins" | "fromPos" | "toPos">) => void;
   close: () => void;
 }) {
-  const [pins, setPins] = useState({ ...data.pins });
+  const map = useMaps().maps.find((m) => m.slug === data.mapSlug);
+  const points = map?.positions.filter((p) => p.enabled) ?? [];
+  const [names, setNames] = useState({
+    fromPos: data.fromPos,
+    toPos: data.toPos,
+  });
+  const [pins, setPins] = useState<Pins>({ ...data.pins });
   const [focus, setFocus] = useState<"from" | "to">(
     data.pins.from && !data.pins.to ? "to" : "from",
   );
+  const other = focus === "from" ? "to" : "from";
+  const key = focus === "from" ? "fromPos" : "toPos";
+  const label = focus === "from" ? "điểm đứng" : "điểm rơi";
+  function place(point: Point, name?: string) {
+    setPins({ ...pins, [focus]: point });
+    setNames({ ...names, [key]: name ?? freePinName(points, point) });
+    if (!pins[other]) setFocus(other);
+  }
+  function confirm() {
+    const result = { ...names, pins: { ...pins } };
+    for (const k of ["from", "to"] as const) {
+      const pin = pins[k];
+      if (!pin) continue;
+      const field = k === "from" ? "fromPos" : "toPos";
+      const name = names[field].trim() || freePinName(points, pin);
+      result[field] = name;
+      const known = findPoint(points, name);
+      if (known && name !== data[field])
+        result.pins[k] = { x: known.x, y: known.y };
+    }
+    apply(result);
+  }
   return (
     <Dialog title="Chọn vị trí" width={550} close={close}>
       <h2>{data.map} · Chọn vị trí</h2>
-      <div className={s.pinMode}>
-        {(["from", "to"] as const).map((k) => (
-          <button
-            key={k}
-            onClick={() => setFocus(k)}
-            data-kind={k}
-            aria-pressed={focus === k}
-          >
-            <span>
-              {k === "from" ? "Điểm đứng" : "Điểm rơi"}
-              {pins[k] && <Icon name="check" size={14} />}
-            </span>
-            <strong>
-              {(k === "from" ? data.fromPos : data.toPos) ||
-                (pins[k] ? "Đã ghim" : "Chưa ghim")}
-            </strong>
-          </button>
-        ))}
+      <div className={s.pinMode} role="group" aria-label="Chọn ghim cần đặt">
+        {(["from", "to"] as const).map((k) => {
+          const field = k === "from" ? "fromPos" : "toPos";
+          const caption = k === "from" ? "Điểm đứng" : "Điểm rơi";
+          const pin = pins[k];
+          const named =
+            pin && points.some((p) => p.x === pin.x && p.y === pin.y);
+          const editable = pin && !named;
+          return (
+            <div key={k} className={s.pinChoice}>
+              <button
+                type="button"
+                onClick={() => setFocus(k)}
+                data-kind={k}
+                aria-pressed={focus === k}
+                aria-label={
+                  caption + (names[field] ? " · " + names[field] : "")
+                }
+              >
+                <span>
+                  <Icon name={k === "from" ? "pin" : "target"} size={14} />
+                  {caption}
+                  {pin && <Icon name="check" size={14} />}
+                </span>
+                <strong aria-hidden={!!editable}>
+                  {editable ? " " : names[field] || "Chưa ghim"}
+                </strong>
+              </button>
+              {editable && (
+                <label className={s.pinName}>
+                  <input
+                    aria-label={"Tên " + caption.toLowerCase()}
+                    value={names[field]}
+                    maxLength={60}
+                    placeholder="Đặt tên vị trí"
+                    autoComplete="off"
+                    onFocus={(e) => e.currentTarget.select()}
+                    onChange={(e) =>
+                      setNames({ ...names, [field]: e.target.value })
+                    }
+                  />
+                  <Pencil size={13} aria-hidden />
+                </label>
+              )}
+            </div>
+          );
+        })}
       </div>
-      <button
-        type="button"
-        className={s.radar}
-        aria-label="Đặt ghim trên bản đồ"
-        onClick={(e) => {
-          setPins({
-            ...pins,
-            [focus]: e.detail ? choosePoint(e) : { x: 50, y: 50 },
-          });
-          setFocus(focus === "from" ? "to" : "from");
-        }}
-      >
-        <RadarMap slug={data.mapSlug} pins={pins} />
-      </button>
-      <div className={a.end}>
+      {map && (
+        <RadarBoard
+          compact
+          src={mapUrl(map.minimap)}
+          points={points}
+          pins={pins}
+          onPlace={place}
+          onSelect={({ x, y, name }) => place({ x, y }, name)}
+        />
+      )}
+      <div className={s.pinActions}>
+        <span aria-live="polite">Chọn {label} trên sơ đồ</span>
         <button
-          className={a.secondary}
-          disabled={!pins.from && !pins.to}
-          onClick={() => setPins({})}
+          className={s.pinTool}
+          title={"Xóa " + label}
+          aria-label={"Xóa " + label}
+          disabled={!pins[focus] && !names[key]}
+          onClick={() => {
+            setPins({ ...pins, [focus]: undefined });
+            setNames({ ...names, [key]: "" });
+          }}
         >
-          Xóa ghim
+          <X size={17} />
         </button>
-        <button className={a.primary} onClick={() => apply(pins)}>
+        <button
+          className={s.pinTool}
+          aria-label="Đặt lại ghim"
+          title="Khôi phục vị trí ban đầu"
+          onClick={() => {
+            setNames({ fromPos: data.fromPos, toPos: data.toPos });
+            setPins({ ...data.pins });
+            setFocus(data.pins.from && !data.pins.to ? "to" : "from");
+          }}
+        >
+          <RotateCcw size={16} />
+        </button>
+        <button className={a.primary} onClick={confirm}>
           Áp dụng
         </button>
       </div>
@@ -619,6 +715,7 @@ export function Templates({
   choose: (row: Entry) => void;
   close: () => void;
 }) {
+  const { image: mapImage } = useMaps();
   return (
     <Dialog title="Chọn mẫu lineup" width={574} close={close}>
       <h2>Chọn mẫu lineup</h2>

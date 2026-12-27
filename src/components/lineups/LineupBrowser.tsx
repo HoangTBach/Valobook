@@ -29,7 +29,7 @@ function subscribe(fn: () => void) {
 type Props = { savedOnly?: boolean };
 export default function LineupBrowser({ savedOnly = false }: Props) {
   const { ids, toggle, ready } = useSaved();
-  const { entries: lineups, loading, problem, reload } = useLineups();
+  const { published: lineups, loading, problem, reload } = useLineups();
   const pending = loading || (savedOnly && !ready);
   const { canCreate } = useProfile();
   const params = useSearchParams();
@@ -99,7 +99,7 @@ export default function LineupBrowser({ savedOnly = false }: Props) {
     >
       <div className={s.heading}>
         <h1 id="lineup-title">{heading}</h1>
-        {!pending && (
+        {!pending && !problem && (
           <span className={s.count} role="status">
             {result.total} lineup
           </span>
@@ -164,9 +164,9 @@ export default function LineupBrowser({ savedOnly = false }: Props) {
       ) : (
         <>
           {view === "list" ? (
-            <LineupTable items={result.items} />
+            <LineupTable key={result.page} items={result.items} />
           ) : (
-            <div className={s.grid}>
+            <div className={s.grid} key={result.page}>
               {result.items.map((item) => (
                 <LineupCard
                   key={item.id}

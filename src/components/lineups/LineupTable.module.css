@@ -298,10 +298,25 @@
 @container (min-width:691px) {
   .frame:has(.table[data-manage="true"]) {
     display: block;
-    flex: none;
+    flex: 0 1 auto;
     max-height: none;
   }
   .table[data-manage="true"] td {
     height: clamp(54px, calc(11dvh - 34px), 73px);
+  }
+}
+
+@media (min-width: 821px) {
+  .frame {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-hover) transparent;
+    overscroll-behavior: contain;
+  }
+  .table thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
   }
 }

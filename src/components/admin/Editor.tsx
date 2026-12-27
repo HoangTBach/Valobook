@@ -3,7 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, type ReactNode } from "react";
-import { maps, mapImage, patch } from "@/constants/maps";
+import { useMaps } from "@/components/maps/MapProvider";
+import { pinDefaults, pinOverrides, coords, findPoint } from "@/utils/maps";
+import { patch } from "@/constants/maps";
 import { routes } from "@/constants/routes";
 import { agents } from "@/constants/abilities";
 import {
@@ -131,16 +133,42 @@ function EditTarget() {
   );
 }
 export default function Editor({ editing = false }: { editing?: boolean }) {
+  const catalog = useMaps();
+  if (catalog.loading) return <p className={a.wait}>Đang tải bản đồ…</p>;
+  if (!catalog.maps.length || (!editing && !catalog.visible.length))
+    return <p className={a.wait}>Chưa có bản đồ đang hiển thị.</p>;
   return editing ? <EditTarget /> : <Form />;
 }
 function Form({ entry }: { entry?: Entry }) {
+  const { maps: all, visible, image: mapImage } = useMaps();
+  const maps = all.filter((m) => m.is_active || m.slug === entry?.mapSlug);
+  function fresh() {
+    const first =
+      visible.find((m) => m.slug === examples[0].mapSlug) ??
+      visible[0] ??
+      maps[0];
+    return {
+      ...blankDraft(examples[0], patch),
+      mapSlug: first.slug,
+      map: first.name,
+      site: first.sites[0],
+    };
+  }
   const { entries, notify, sync } = useLineups();
   const profile = useProfile();
   const destination = profile.active ? routes.admin : routes.home;
   const { ids } = useSaved();
   const [original] = useState(entry);
   const [data, setData] = useState<Draft>(() =>
-    entry ? fromEntry(entry) : blankDraft(examples[0], patch),
+    entry
+      ? {
+          ...fromEntry(entry),
+          pins: pinDefaults(
+            entry,
+            maps.find((m) => m.slug === entry.mapSlug)?.positions ?? [],
+          ),
+        }
+      : fresh(),
   );
   const [files, setFiles] = useState<PendingFiles>({});
   const [tab, setTab] = useState(0);
@@ -164,7 +192,7 @@ function Form({ entry }: { entry?: Entry }) {
   const [dirty, setDirty] = useState(false);
   const router = useRouter();
   const reset = () => {
-    setData(blankDraft(examples[0], patch));
+    setData(fresh());
     setFiles({});
     setTab(0);
     setShowGuide(false);
@@ -202,24 +230,43 @@ function Form({ entry }: { entry?: Entry }) {
     if (dirty) setPop("leave");
     else router.push(destination);
   }
-  const map = maps.find((m) => m.slug === data.mapSlug)!;
-  const areas = map.sites === 3 ? ["A", "B", "C", "Mid"] : ["A", "B", "Mid"];
+  const map = maps.find((m) => m.slug === data.mapSlug);
+  const areas = map?.sites ?? [];
+  const points = map?.positions.filter((p) => p.enabled) ?? [];
+  function position(key: "from" | "to", name: string) {
+    const p = findPoint(points, name);
+    const field = key === "from" ? "fromPos" : "toPos";
+    // Allow a name to be typed after placing a custom pin.
+    const previous = findPoint(points, data[field]);
+    const pin = p || previous ? coords(p) : data.pins[key];
+    change({
+      [field]: name,
+      pins: { ...data.pins, [key]: pin },
+    });
+  }
   const available =
     agents.find((x) => x.agentSlug === data.agentSlug)?.skills ?? [];
   const knownSkill = available.some((item) => item.skill === data.skill);
   const places = [
-    ...new Set(
-      entries
-        .filter((x) => x.mapSlug === map.slug)
-        .flatMap((x) => [x.fromPos, x.toPos]),
-    ),
+    ...new Set([
+      ...points.map((p) => p.name),
+      ...entries
+        .filter((x) => x.mapSlug === data.mapSlug)
+        .flatMap((x) => [x.fromPos, x.toPos])
+        .filter((n) => findPoint(map?.positions ?? [], n)?.enabled !== false),
+    ]),
   ]
     .filter(Boolean)
     .sort()
-    .map((value) => ({ value }));
+    .map((value) => ({
+      value,
+      keywords: findPoint(points, value)?.aliases.join(" "),
+    }));
   const templates = templateIds
     .map((id) => entries.find((x) => x.id === id))
-    .filter((x): x is Entry => !!x);
+    .filter(
+      (x): x is Entry => !!x && visible.some((m) => m.slug === x.mapSlug),
+    );
   function mapChange(name: string) {
     const next = maps.find((m) => m.name === name)!;
     if (next.slug === data.mapSlug) return;
@@ -229,7 +276,7 @@ function Form({ entry }: { entry?: Entry }) {
       fromPos: "",
       toPos: "",
       pins: {},
-      site: next.sites === 2 && data.site === "C" ? "A" : data.site,
+      site: next.sites.includes(data.site) ? data.site : next.sites[0],
     });
   }
   function agentChange(name: string) {
@@ -238,6 +285,10 @@ function Form({ entry }: { entry?: Entry }) {
   function saveTemplate(row: Entry) {
     setData({
       ...fromEntry(row),
+      pins: pinDefaults(
+        row,
+        maps.find((m) => m.slug === row.mapSlug)?.positions ?? [],
+      ),
       id: "",
       slug: "",
       steps: row.steps.map((x) =>
@@ -252,7 +303,10 @@ function Form({ entry }: { entry?: Entry }) {
     setError("");
   }
   async function save() {
-    const msg = validateDraft(data);
+    const msg =
+      !map || !areas.includes(data.site)
+        ? "Hãy chọn lại bản đồ và khu vực."
+        : validateDraft(data);
     if (msg) {
       setError(msg);
       setShowGuide(false);
@@ -262,7 +316,12 @@ function Form({ entry }: { entry?: Entry }) {
     setBusy(true);
     setError("");
     try {
-      const row = await saveEntry(data, original, files, profile.uid);
+      const row = await saveEntry(
+        { ...data, pins: pinOverrides(data, points) },
+        original,
+        files,
+        profile.uid,
+      );
       sync(row);
       setDirty(false);
       notify(original ? "Đã cập nhật lineup." : "Đã thêm lineup.");
@@ -397,7 +456,7 @@ function Form({ entry }: { entry?: Entry }) {
       value={data.fromPos}
       placeholder="VD. C Long"
       options={places}
-      change={(fromPos) => change({ fromPos })}
+      change={(name) => position("from", name)}
     />
   );
   const to = (
@@ -408,11 +467,34 @@ function Form({ entry }: { entry?: Entry }) {
       value={data.toPos}
       placeholder="VD. C Default"
       options={places}
-      change={(toPos) => change({ toPos })}
+      change={(name) => position("to", name)}
     />
   );
   const pinCount = Number(!!data.pins.from) + Number(!!data.pins.to);
   const mapButton = pinCount ? "Sửa ghim trên bản đồ" : "Chọn trên bản đồ";
+  const routeFields = (
+    <div className={s.routeFields}>
+      {from}
+      <button
+        aria-label="Đảo điểm đứng và điểm rơi"
+        title="Đảo vị trí và ghim"
+        type="button"
+        className={s.swap}
+        disabled={!data.fromPos && !data.toPos && !pinCount}
+        onClick={() =>
+          change({
+            fromPos: data.toPos,
+            toPos: data.fromPos,
+            pins: { from: data.pins.to, to: data.pins.from },
+          })
+        }
+      >
+        <ArrowLeftRight aria-hidden size={17} />
+        <ArrowDownUp aria-hidden size={17} />
+      </button>
+      {to}
+    </div>
+  );
   const editLocation = (
     <section
       className={s.panel + " " + s.location}
@@ -430,27 +512,7 @@ function Form({ entry }: { entry?: Entry }) {
             {side}
             {area}
           </div>
-          <div className={s.routeFields}>
-            {from}
-            <button
-              aria-label="Đảo điểm đứng và điểm rơi"
-              title="Đảo vị trí và ghim"
-              type="button"
-              className={s.swap}
-              disabled={!data.fromPos && !data.toPos && !pinCount}
-              onClick={() =>
-                change({
-                  fromPos: data.toPos,
-                  toPos: data.fromPos,
-                  pins: { from: data.pins.to, to: data.pins.from },
-                })
-              }
-            >
-              <ArrowLeftRight aria-hidden size={17} />
-              <ArrowDownUp aria-hidden size={17} />
-            </button>
-            {to}
-          </div>
+          {routeFields}
         </div>
         <button
           className={s.mapButton}
@@ -469,7 +531,9 @@ function Form({ entry }: { entry?: Entry }) {
   );
   const positions = (
     <div className={s.position}>
-      <h3>Vị trí</h3>
+      <h3>
+        Vị trí <span data-complete={pinCount === 2}>{pinCount}/2 ghim</span>
+      </h3>
       <button type="button" onClick={() => setPop("map")}>
         <Icon name="maps" size={16} />
         {mapButton}
@@ -539,12 +603,7 @@ function Form({ entry }: { entry?: Entry }) {
         </>,
       )}
       {positions}
-      {cols(
-        <>
-          {from}
-          {to}
-        </>,
-      )}
+      {routeFields}
       {title}
       {video}
     </>
@@ -660,7 +719,7 @@ function Form({ entry }: { entry?: Entry }) {
           </div>
         )}
         <div className={s.panes} data-guide={showGuide} inert={busy}>
-          <div className={s.stack}>
+          <div className={s.stack} data-panel-scroll>
             <div className={s.panel}>{details}</div>
             {original && editLocation}
             {original && (
@@ -756,8 +815,8 @@ function Form({ entry }: { entry?: Entry }) {
         <MapPicker
           data={data}
           close={close}
-          apply={(pins) => {
-            change({ pins });
+          apply={(fields) => {
+            change(fields);
             close();
           }}
         />

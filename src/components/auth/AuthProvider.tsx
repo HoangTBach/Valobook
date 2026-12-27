@@ -4,6 +4,8 @@ import {
   useContext,
   useEffect,
   useState,
+  useTransition,
+  startTransition,
   useRef,
   type ReactNode,
 } from "react";
@@ -19,7 +21,8 @@ type SessionState = Profile & {
   recovery: Recovery | null;
   active: boolean;
   canCreate: boolean;
-  signOut: () => Promise<void>;
+  signingOut: boolean;
+  signOut: () => void;
   updateAppearance: (info: Appearance) => Promise<void>;
 };
 const Context = createContext<SessionState | null>(null);
@@ -147,15 +150,19 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     );
   }
 
-  async function signOut() {
-    try {
-      const { error } = await supabase().auth.signOut({ scope: "local" });
-      if (error) throw error;
-      setExitError(false);
-      router.replace(routes.home);
-    } catch {
-      setExitError(true);
-    }
+  const [signingOut, startSignOut] = useTransition();
+  function signOut() {
+    if (signingOut) return;
+    startSignOut(async () => {
+      try {
+        const { error } = await supabase().auth.signOut({ scope: "local" });
+        if (error) throw error;
+        setExitError(false);
+        startTransition(() => router.replace(routes.home));
+      } catch {
+        setExitError(true);
+      }
+    });
   }
   const active = user.role === "super_admin";
   return (
@@ -165,6 +172,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
         recovery,
         active,
         canCreate: active || user.role === "creator",
+        signingOut,
         signOut,
         updateAppearance,
       }}

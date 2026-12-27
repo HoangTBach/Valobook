@@ -14,12 +14,14 @@ import s from "./Dropdown.module.css";
 
 type Item = {
   value: string;
+  keywords?: string;
   label?: string;
   image?: string;
   shortcut?: string;
 };
 type Props = {
-  kind: "map" | "agent" | "skill" | "action" | "from" | "to" | "sort";
+  kind:
+    "map" | "agent" | "skill" | "action" | "from" | "to" | "sort" | "filter";
   label: string;
   value: string;
   options: Item[];
@@ -30,7 +32,7 @@ type Props = {
 };
 
 function matches(item: Item, query: string) {
-  return normalize(item.label ?? item.value)
+  return normalize((item.label ?? item.value) + " " + (item.keywords ?? ""))
     .replaceAll(" ", "")
     .includes(query);
 }
@@ -63,9 +65,12 @@ export default function Dropdown({
   const current =
     cursor >= 0 && items[cursor] ? id + "-opt-" + cursor : undefined;
   const listId = id + "-list";
-  const title = selected?.shortcut
-    ? value + " (" + selected.shortcut + ")"
-    : (selected?.label ?? (value || placeholder));
+  const title =
+    kind === "filter" && !value
+      ? placeholder
+      : selected?.shortcut
+        ? value + " (" + selected.shortcut + ")"
+        : (selected?.label ?? (value || placeholder));
   const searchLabel = "Tìm " + label.toLowerCase();
 
   function show() {
@@ -161,12 +166,25 @@ export default function Dropdown({
       const box = root.getBoundingClientRect();
       const style = getComputedStyle(root);
       const offset = viewport?.offsetTop ?? 0;
-      const top = Math.max(offset, parseFloat(style.scrollMarginTop));
+      const parent = root.closest<HTMLElement>("[data-panel-scroll]");
+      const bounds =
+        parent && getComputedStyle(parent).overflowY === "auto"
+          ? parent.getBoundingClientRect()
+          : null;
+      const top = Math.max(
+        offset,
+        parseFloat(style.scrollMarginTop),
+        bounds?.top ?? 0,
+      );
       const bottom = Math.min(
+        bounds?.bottom ?? Infinity,
         offset + (viewport?.height ?? window.innerHeight),
         window.innerHeight - parseFloat(style.scrollMarginBottom),
       );
-      const width = document.documentElement.clientWidth;
+      const width = Math.min(
+        document.documentElement.clientWidth,
+        bounds?.right ?? Infinity,
+      );
       const gap = 14;
       const above = box.top - top - gap;
       const below = bottom - box.bottom - gap;
@@ -179,7 +197,10 @@ export default function Dropdown({
       const alignRight = sortable || box.left + panel.offsetWidth > width - 10;
       const x = alignRight ? box.right - panel.offsetWidth : box.left;
       panel.style.left =
-        Math.max(10, Math.min(x, width - panel.offsetWidth - 10)) -
+        Math.max(
+          (bounds?.left ?? 0) + 10,
+          Math.min(x, width - panel.offsetWidth - 10),
+        ) -
         box.left +
         "px";
     }
@@ -220,7 +241,9 @@ export default function Dropdown({
   };
   return (
     <div className={className}>
-      {!tile && !sortable && <label htmlFor={id}>{label}</label>}
+      {!tile && !sortable && kind !== "filter" && (
+        <label htmlFor={id}>{label}</label>
+      )}
       <div className={s.root} ref={anchor} data-kind={kind} onKeyDown={keys}>
         {editable ? (
           <label className={s.place} htmlFor={id}>

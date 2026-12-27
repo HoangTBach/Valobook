@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import MainLayout from "../components/layout/MainLayout";
 import "./globals.css";
 import AuthProvider from "@/components/auth/AuthProvider";
+import MapProvider from "@/components/maps/MapProvider";
 import LineupProvider from "@/components/lineups/LineupProvider";
 
 // Khởi tạo cả sidebar cố định và ngăn điều hướng di động trước lần vẽ đầu.
@@ -40,11 +42,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: sidebarPreview }} />
       </head>
       <body>
-        <AuthProvider>
-          <LineupProvider>
-            <MainLayout>{children}</MainLayout>
-          </LineupProvider>
-        </AuthProvider>
+        <Suspense fallback={<p role="status">Đang tải ValoBook…</p>}>
+          <AuthProvider>
+            <MapProvider>
+              <LineupProvider>
+                <MainLayout>{children}</MainLayout>
+              </LineupProvider>
+            </MapProvider>
+          </AuthProvider>
+        </Suspense>
       </body>
     </html>
   );

@@ -272,3 +272,31 @@
     font-size: 21px;
   }
 }
+.displayTools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.manage .filters {
+  flex-wrap: nowrap;
+}
+@container (max-width:920px) {
+  .manage .filters {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .manage .filters > div:first-child {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+@container (max-width:590px) {
+  .displayTools {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .manage .sort {
+    width: min(52%, 164px);
+  }
+}

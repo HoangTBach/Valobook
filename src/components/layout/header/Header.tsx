@@ -7,6 +7,7 @@ import SearchBar from "@/components/search/SearchBar";
 import { sectionFor } from "@/constants/navigation";
 import { routes } from "@/constants/routes";
 import { useProfile } from "@/hooks/useProfile";
+import { useMaps } from "@/components/maps/MapProvider";
 import { patch } from "@/constants/maps";
 import s from "./Header.module.css";
 type Props = { path: string; expanded: boolean; onToggle: () => void };
@@ -26,6 +27,9 @@ function LineupTrail() {
 
 export default function Header({ path, expanded, onToggle }: Props) {
   const section = sectionFor(path);
+  const { visible } = useMaps();
+  const map = visible.find((m) => routes.map(m.slug) === path);
+  const adminMaps = section?.path === routes.adminMaps;
   const profile = useProfile();
   return (
     <header className={s.header}>
@@ -53,14 +57,28 @@ export default function Header({ path, expanded, onToggle }: Props) {
         <span className={s.divider} />
         <nav className={s.trail} aria-label="Vị trí hiện tại">
           <span>
-            {section?.path === routes.admin
+            {section?.path === routes.admin || adminMaps
               ? "Quản trị"
               : section?.path === routes.saved
                 ? "Cá nhân"
                 : "Thư viện"}
           </span>
           <Icon name="right" />
-          {section?.path === routes.admin && path !== routes.admin ? (
+          {adminMaps && path !== routes.adminMaps ? (
+            <>
+              <Link href={routes.adminMaps}>Quản lý bản đồ</Link>
+              <Icon name="right" />
+              <strong>
+                {path === routes.addMap ? "Thêm bản đồ" : "Chỉnh sửa"}
+              </strong>
+            </>
+          ) : map ? (
+            <>
+              <Link href={routes.maps}>Bản đồ</Link>
+              <Icon name="right" />
+              <strong>{map.name}</strong>
+            </>
+          ) : section?.path === routes.admin && path !== routes.admin ? (
             <>
               <Link href={routes.admin}>Quản lý lineup</Link>
               <Icon name="right" />

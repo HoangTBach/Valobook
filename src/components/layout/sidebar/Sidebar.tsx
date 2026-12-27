@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type SyntheticEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  administration,
   library,
   personal,
   sectionFor,
@@ -125,31 +126,12 @@ export default function Sidebar({
         </section>
         <section className={s.group}>
           <h2>Cá nhân</h2>
-          {personal
-            .filter((item) => profile.active || item.path !== routes.admin)
-            .map(row)}
+          {personal.map(row)}
           {!profile.ready && (
-            <>
-              <span
-                className={s.link}
-                data-pending="manage"
-                aria-disabled="true"
-                aria-current={
-                  active?.path === routes.admin ? "page" : undefined
-                }
-              >
-                <Icon name="grid" />
-                <span className={s.label}>Quản lý lineup</span>
-              </span>
-              <span
-                className={s.link}
-                data-pending="create"
-                aria-disabled="true"
-              >
-                <Icon name="plus" />
-                <span className={s.label}>Thêm lineup</span>
-              </span>
-            </>
+            <span className={s.link} data-pending="create" aria-disabled="true">
+              <Icon name="plus" />
+              <span className={s.label}>Thêm lineup</span>
+            </span>
           )}
           {profile.role === "creator" && (
             <SidebarItem
@@ -161,7 +143,31 @@ export default function Sidebar({
             />
           )}
         </section>
-        <PinnedMaps onSelect={onClose} />
+        {(profile.active || !profile.ready) && (
+          <section
+            className={s.group + " " + s.adminGroup}
+            aria-label="Quản trị"
+            data-pending={!profile.ready ? "manage" : undefined}
+          >
+            <h2>Quản trị</h2>
+            {administration.map((item) =>
+              profile.ready ? (
+                row(item)
+              ) : (
+                <span
+                  key={item.path}
+                  className={s.link}
+                  aria-disabled="true"
+                  aria-current={active?.path === item.path ? "page" : undefined}
+                >
+                  <Icon name={item.icon} />
+                  <span className={s.label}>{item.label}</span>
+                </span>
+              ),
+            )}
+          </section>
+        )}
+        <PinnedMaps path={path} onSelect={onClose} />
       </nav>
       {collapsed && <span className={s.tip} aria-hidden="true" ref={tip} />}
       <UserMenu key={profile.uid} onSelect={onClose} />
