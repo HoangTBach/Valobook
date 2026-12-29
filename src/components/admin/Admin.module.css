@@ -8,10 +8,6 @@
 .filters {
   flex-wrap: wrap;
 }
-.sort {
-  width: 148px;
-  flex: none;
-}
 .end,
 .primary,
 .secondary,
@@ -206,13 +202,6 @@
   }
   .filters > div:first-child > div:first-child {
     grid-column: 1/-1;
-    margin-right: 133px;
-  }
-  .sort {
-    position: absolute;
-    right: 0;
-    top: 0;
-    width: 123px;
   }
 }
 @container (max-width:580px) {
@@ -243,12 +232,6 @@
   .manage .filters > div:first-child {
     gap: 8px;
   }
-  .filters > div:first-child > div:first-child {
-    margin-right: 117px;
-  }
-  .sort {
-    width: 109px;
-  }
 }
 @media (max-width: 480px) {
   .inset {
@@ -275,10 +258,11 @@
 .displayTools {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   margin-left: auto;
 }
 .manage .filters {
+  --filter-height: 42px;
   flex-wrap: nowrap;
 }
 @container (max-width:920px) {
@@ -292,11 +276,11 @@
   }
 }
 @container (max-width:590px) {
+  .manage .displayTools > [data-field="sort"] {
+    margin-left: 0;
+  }
   .displayTools {
     width: 100%;
     justify-content: space-between;
-  }
-  .manage .sort {
-    width: min(52%, 164px);
   }
 }
