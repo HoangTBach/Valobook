@@ -1,3 +1,4 @@
+import { useAgents } from "../agents/AgentProvider";
 import Image from "next/image";
 import Link from "next/link";
 import { routes } from "@/constants/routes";
@@ -9,12 +10,15 @@ import s from "./LineupTable.module.css";
 
 export default function LineupTable({
   items,
+  savedOnly,
   onDelete,
 }: {
   items: Lineup[];
+  savedOnly?: boolean;
   onDelete?: (id: string) => void;
 }) {
   const { image: mapImage } = useMaps();
+  const { avatar } = useAgents();
   return (
     <div className={s.frame}>
       <table
@@ -53,11 +57,10 @@ export default function LineupTable({
                   />
                   <div>
                     <Link
-                      href={
-                        onDelete
-                          ? routes.editLineup(item.id)
-                          : routes.lineup(item.slug)
-                      }
+                      href={routes.lineup(
+                        item.slug,
+                        onDelete ? "admin" : savedOnly ? "saved" : undefined,
+                      )}
                       prefetch={false}
                     >
                       {item.goal}
@@ -71,7 +74,7 @@ export default function LineupTable({
                 <span className={s.agent}>
                   <Image
                     unoptimized
-                    src={"/images/agents/" + item.agentSlug + ".webp"}
+                    src={avatar(item.agentSlug)}
                     width={30}
                     height={30}
                     alt=""

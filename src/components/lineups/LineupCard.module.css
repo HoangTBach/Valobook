@@ -330,9 +330,8 @@
 }
 .card .edit {
   right: 54px;
-  pointer-events: none;
 }
-.link:hover + .edit {
+.card .edit:is(:hover, :focus-visible) {
   background: var(--color-bg-hover);
   color: var(--color-primary);
 }

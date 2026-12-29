@@ -9,6 +9,7 @@ import {
 import { useSearchParams } from "next/navigation";
 import { routes } from "@/constants/routes";
 import { useProfile } from "@/hooks/useProfile";
+import { useAgents } from "../agents/AgentProvider";
 import { useSaved } from "@/hooks/useSaved";
 import { emptyFilters, matchesFilters, paginate } from "@/utils/lineups";
 import { lineupSearch } from "@/utils/search";
@@ -28,6 +29,7 @@ function subscribe(fn: () => void) {
 }
 type Props = { savedOnly?: boolean };
 export default function LineupBrowser({ savedOnly = false }: Props) {
+  const { visible: agents } = useAgents();
   const { ids, toggle, ready } = useSaved();
   const { published: lineups, loading, problem, reload } = useLineups();
   const pending = loading || (savedOnly && !ready);
@@ -68,7 +70,19 @@ export default function LineupBrowser({ savedOnly = false }: Props) {
       : "Tra cứu lineup";
   const noSaved = savedOnly && !ids.size;
   function filter(key: keyof Filters, value: string) {
-    setFilters((old) => ({ ...old, [key]: value }));
+    setFilters((old) => {
+      const next = { ...old, [key]: value };
+      if (
+        key === "agent" &&
+        value &&
+        old.skill &&
+        !agents
+          .find((a) => a.name === value)
+          ?.skills.some((k) => k.skill === old.skill)
+      )
+        next.skill = "";
+      return next;
+    });
     setPage(1);
   }
   // Đổi bộ lọc ngay trên trang, không tải lại khi đang nhập.
@@ -119,18 +133,13 @@ export default function LineupBrowser({ savedOnly = false }: Props) {
         view={view}
         onView={(next) => updateView(query, next)}
       />
-      {(mobile || view === "list") && (filters.skill || filters.site) && (
+      {(mobile || view === "list") && filters.site && (
         <div className={s.chips}>
-          {(["skill", "site"] as const).map(
-            (key) =>
-              filters[key] && (
-                <button key={key} type="button" onClick={() => filter(key, "")}>
-                  {filters[key]}
-                  {key === "site" && filters[key] !== "Mid" && " Site"}
-                  <Icon name="close" size={15} />
-                </button>
-              ),
-          )}
+          <button type="button" onClick={() => filter("site", "")}>
+            {filters.site}
+            {filters.site !== "Mid" && " Site"}
+            <Icon name="close" size={15} />
+          </button>
         </div>
       )}
       {problem ? (
@@ -164,11 +173,16 @@ export default function LineupBrowser({ savedOnly = false }: Props) {
       ) : (
         <>
           {view === "list" ? (
-            <LineupTable key={result.page} items={result.items} />
+            <LineupTable
+              savedOnly={savedOnly}
+              key={result.page}
+              items={result.items}
+            />
           ) : (
             <div className={s.grid} key={result.page}>
               {result.items.map((item) => (
                 <LineupCard
+                  savedOnly={savedOnly}
                   key={item.id}
                   item={item}
                   saved={ids.has(item.id)}

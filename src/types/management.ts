@@ -6,6 +6,7 @@ export type GuideStep = {
   text: string;
   image?: string;
   pin?: Point;
+  mouseButton?: "left" | "right";
   zoom?: 0 | 2 | 3 | 5;
 };
 export type Draft = Lineup & {

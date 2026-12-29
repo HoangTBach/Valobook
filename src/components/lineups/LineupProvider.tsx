@@ -9,9 +9,10 @@ import {
   useRef,
   type ReactNode,
 } from "react";
+import { useAgents } from "../agents/AgentProvider";
 import { useMaps } from "@/components/maps/MapProvider";
 import { useProfile } from "@/hooks/useProfile";
-import { configured } from "@/lib/supabase/client";
+import { configured, supabase } from "@/lib/supabase/client";
 import {
   fetchEntries,
   setRemoved,
@@ -21,6 +22,9 @@ import type { Entry } from "@/types/management";
 
 type State = {
   entries: Entry[];
+  managed: Entry[];
+  managing: boolean;
+  accessProblem: string;
   published: Entry[];
   loading: boolean;
   problem: string;
@@ -39,11 +43,40 @@ export function useLineups() {
 export default function LineupProvider({ children }: { children: ReactNode }) {
   const profile = useProfile();
   const catalog = useMaps();
-  const [entries, setEntries] = useState<Entry[]>([]);
+  const agents = useAgents();
+  const [raw, setEntries] = useState<Entry[]>([]);
+  // Tên và kỹ năng lấy từ danh mục, liên kết bằng slug và phím cố định.
+  const entries = useMemo(
+    () =>
+      raw.map((row) => {
+        const a = agents.bySlug.get(row.agentSlug);
+        if (!a) return row;
+        const skill =
+          a.skills.find((s) => s.key === row.key)?.skill ?? row.skill;
+        return row.agent === a.name && skill === row.skill
+          ? row
+          : { ...row, agent: a.name, skill };
+      }),
+    [raw, agents.bySlug],
+  );
   const published = useMemo(() => {
     const active = new Set(catalog.visible.map((map) => map.slug));
-    return entries.filter((entry) => active.has(entry.mapSlug));
-  }, [entries, catalog.visible]);
+    return entries.filter(
+      (entry) =>
+        active.has(entry.mapSlug) &&
+        agents.bySlug.get(entry.agentSlug)?.is_active,
+    );
+  }, [entries, catalog.visible, agents.bySlug]);
+  const creator = profile.role === "creator" ? profile.uid : "";
+  const [ownership, setOwnership] = useState<{
+    uid: string;
+    ids: Set<string>;
+    problem: string;
+  }>();
+  const mine = creator && ownership?.uid === creator ? ownership : undefined;
+  const managed = profile.active
+    ? entries
+    : entries.filter((e) => mine?.ids.has(e.id));
   const [loading, setLoading] = useState(configured);
   const [problem, setProblem] = useState(
     configured ? "" : "Thư viện tạm thời chưa khả dụng.",
@@ -62,6 +95,21 @@ export default function LineupProvider({ children }: { children: ReactNode }) {
       return;
     }
     const request = ++version.current;
+    if (creator) {
+      void supabase()
+        .rpc("valobook_my_lineups")
+        .then(({ data, error }) => {
+          if (request === version.current)
+            setOwnership({
+              uid: creator,
+              ids: new Set<string>(Array.isArray(data) ? data : []),
+              problem:
+                error || !Array.isArray(data)
+                  ? "Chưa tải được lineup của bạn."
+                  : "",
+            });
+        });
+    }
     fetchEntries()
       .then((rows) => {
         if (request === version.current) {
@@ -87,7 +135,7 @@ export default function LineupProvider({ children }: { children: ReactNode }) {
       .finally(() => {
         if (request === version.current) setLoading(false);
       });
-  }, []);
+  }, [creator]);
   useEffect(() => {
     if (!configured) return;
     reload();
@@ -111,6 +159,13 @@ export default function LineupProvider({ children }: { children: ReactNode }) {
   }, [notice, restoring]);
   function sync(row: Entry) {
     version.current++;
+    if (creator)
+      setOwnership((prev) => {
+        if (prev?.uid !== creator) return prev;
+        const ids = new Set(prev.ids);
+        ids.add(row.id);
+        return { ...prev, ids };
+      });
     setLoading(false);
     setEntries((prev) =>
       row.deleted_at
@@ -148,11 +203,15 @@ export default function LineupProvider({ children }: { children: ReactNode }) {
     <Context.Provider
       value={{
         entries,
+        managed,
+        managing: !!creator && !mine,
+        accessProblem: mine?.problem ?? "",
         published,
-        loading: loading || catalog.loading,
-        problem: problem || catalog.problem,
+        loading: loading || catalog.loading || agents.loading,
+        problem: problem || catalog.problem || agents.problem,
         reload: () => {
           if (catalog.problem) void catalog.reload();
+          if (agents.problem) void agents.reload();
           reload();
         },
 
@@ -165,7 +224,7 @@ export default function LineupProvider({ children }: { children: ReactNode }) {
       {notice && (!notice.owner || notice.owner === profile.uid) && (
         <div role="status" className="vb-notice">
           {notice.text}
-          {notice.undo && profile.active && (
+          {notice.undo && profile.canCreate && (
             <button
               disabled={restoring}
               onClick={() => void undo(notice.undo!)}

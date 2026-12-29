@@ -320,3 +320,30 @@
     z-index: 1;
   }
 }
+
+/* Bảng dài chia phần còn lại giữa thanh lọc và phân trang. */
+@media (min-width: 821px) {
+  @container (min-width:691px) {
+    .frame:has(.table[data-manage] tbody tr:nth-child(7)) {
+      flex: 1 1 0;
+      min-height: 0;
+      max-height: 634px;
+    }
+    .table[data-manage]:has(tbody tr:nth-child(7)) {
+      height: 100%;
+    }
+    .table[data-manage]:has(tbody tr:nth-child(7)) td {
+      height: 44px;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .table:not([data-catalog]) tbody tr {
+    animation: revealRow 180ms var(--ease) both;
+  }
+}
+@keyframes revealRow {
+  from {
+    opacity: 0;
+  }
+}

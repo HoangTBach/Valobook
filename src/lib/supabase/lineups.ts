@@ -1,3 +1,4 @@
+import type { SkillControl } from "@/types/agent";
 import { supabase } from "./client";
 import type { Draft, Entry, PendingFiles } from "@/types/management";
 import { checkFile, validateDraft } from "@/utils/management";
@@ -58,8 +59,9 @@ export async function saveEntry(
   original: Entry | undefined,
   files: PendingFiles,
   uid: string,
+  controls?: SkillControl[],
 ): Promise<Entry> {
-  const validation = validateDraft(draft);
+  const validation = validateDraft(draft, controls);
   if (validation) throw new LineupError(validation);
   const db = supabase(),
     store = db.storage.from(bucket);

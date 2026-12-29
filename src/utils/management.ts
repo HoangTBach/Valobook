@@ -1,3 +1,4 @@
+import type { SkillControl } from "../types/agent";
 import type { Draft, Entry, Point } from "../types/management";
 import type { Lineup } from "../types/lineup";
 
@@ -20,10 +21,48 @@ export const actions = [
 ];
 type Skill = Pick<Lineup, "agent" | "agentSlug" | "skill" | "key"> & {
   suggestedAction?: string;
+  controls?: SkillControl[];
 };
 
-export function usesBow(item: Skill) {
+type Settings = Pick<Skill, "agentSlug" | "key" | "controls">;
+
+export function usesBow(item: Settings) {
   return item.agentSlug === "sova" && (item.key === "E" || item.key === "Q");
+}
+
+// Chỉ áp dụng mặc định cho dữ liệu cũ. Mảng rỗng là lựa chọn tắt tất cả.
+export function controlsFor(item: Settings): SkillControl[] {
+  if (item.controls !== undefined) return item.controls;
+  if (usesBow(item)) return ["charge", "bounces"];
+  if (item.agentSlug === "killjoy" && item.key === "C") return ["mouse"];
+  return [];
+}
+
+// Giữ thông số đã nhập khi chỉnh sửa. Nút chuột thuộc bước Điểm ngắm.
+export function configureSkill(
+  d: Draft,
+  item: Settings,
+  resetMouse = false,
+): Draft {
+  const controls = controlsFor(item);
+  const mouse = controls.includes("mouse");
+  const legacyRight = d.action === "Ném chuột phải";
+  const button =
+    (resetMouse ? undefined : d.steps[1]?.mouseButton) ??
+    (legacyRight ? "right" : "left");
+  return {
+    ...d,
+    action: mouse && legacyRight ? "Đứng ném" : d.action,
+    charge: controls.includes("charge") ? (d.charge ?? 2) : null,
+    bounces: controls.includes("bounces") ? (d.bounces ?? 0) : null,
+    steps: d.steps.map((step, i) => {
+      if (i !== 1) return step;
+      if (mouse) return { ...step, mouseButton: button };
+      const copy = { ...step };
+      delete copy.mouseButton;
+      return copy;
+    }),
+  };
 }
 
 export function validVideo(value: string) {
@@ -38,7 +77,7 @@ export function validVideo(value: string) {
     return false;
   }
 }
-export function validateDraft(d: Draft) {
+export function validateDraft(d: Draft, controls = controlsFor(d)) {
   if (!d.fromPos.trim() || !d.toPos.trim())
     return "Điền cả điểm đứng và điểm rơi trước khi lưu.";
   if (!d.goal.trim()) return "Nhập tên lineup.";
@@ -47,49 +86,64 @@ export function validateDraft(d: Draft) {
     return "Liên kết video phải bắt đầu bằng https:// và có địa chỉ hợp lệ.";
   if (d.steps.some((s) => s.text.length > 700))
     return "Mỗi bước được mô tả tối đa 700 ký tự.";
-  if (usesBow(d) && (d.charge == null || d.bounces == null))
-    return "Hãy chọn lực bắn và số lần nảy.";
+  if (controls.includes("charge") && ![0, 1, 2, 3].includes(d.charge ?? -1))
+    return "Hãy chọn lực bắn.";
+  if (controls.includes("bounces") && ![0, 1, 2].includes(d.bounces ?? -1))
+    return "Hãy chọn số lần nảy.";
+  if (
+    controls.includes("mouse") &&
+    !["left", "right"].includes(d.steps[1]?.mouseButton ?? "")
+  )
+    return "Hãy chọn nút chuột.";
   return "";
 }
 export function blankDraft(example: Lineup, patch: string): Draft {
   const { agent, agentSlug, skill, key, map, mapSlug } = example;
-  return {
-    id: "",
-    slug: "",
-    agent,
-    agentSlug,
-    skill,
-    key,
-    map,
-    mapSlug,
-    goal: "",
-    fromPos: "",
-    toPos: "",
-    side: "atk",
-    site: "A",
-    action: "",
-    video: "",
-    patch,
-    steps: stepTitles.map(() => ({ text: "" })),
-    pins: {},
-    charge: usesBow(example) ? 2 : null,
-    bounces: usesBow(example) ? 0 : null,
-  };
+  return configureSkill(
+    {
+      id: "",
+      slug: "",
+      agent,
+      agentSlug,
+      skill,
+      key,
+      map,
+      mapSlug,
+      goal: "",
+      fromPos: "",
+      toPos: "",
+      side: "atk",
+      site: "A",
+      action: "",
+      video: "",
+      patch,
+      steps: stepTitles.map(() => ({ text: "" })),
+      pins: {},
+      charge: null,
+      bounces: null,
+    },
+    example,
+  );
 }
 export function changeSkill(d: Draft, item: Skill): Draft {
   const { agent, agentSlug, skill, key } = item;
-  return {
-    ...d,
-    agent,
-    agentSlug,
-    skill,
-    key,
-    action:
-      item.suggestedAction ??
-      (usesBow(item) || skill === "Incendiary" ? "Đứng bắn" : "Đứng ném"),
-    charge: usesBow(item) ? (d.charge ?? 2) : null,
-    bounces: usesBow(item) ? (d.bounces ?? 0) : null,
-  };
+  const sameAgent = d.agentSlug === agentSlug;
+  return configureSkill(
+    {
+      ...d,
+      agent,
+      agentSlug,
+      skill,
+      key,
+      action:
+        item.suggestedAction ??
+        (usesBow(item) || skill === "Incendiary" ? "Đứng bắn" : "Đứng ném"),
+      charge: sameAgent ? d.charge : null,
+      bounces: sameAgent ? d.bounces : null,
+    },
+    item,
+    !sameAgent || d.key !== key,
+  );
 }
 export function fromEntry(row: Entry): Draft {
   const {
