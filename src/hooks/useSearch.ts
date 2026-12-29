@@ -1,6 +1,9 @@
 "use client";
 import { useState, useSyncExternalStore, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { useWeapons } from "@/components/weapons/WeaponProvider";
+import { weaponImage } from "@/lib/supabase/weapons";
+import { useAgents } from "@/components/agents/AgentProvider";
 import { useMaps } from "@/components/maps/MapProvider";
 import { searchItemsFor } from "@/constants/search";
 import { useProfile } from "@/hooks/useProfile";
@@ -13,14 +16,25 @@ const history = storage("valobook:search-history:v1");
 export function useSearch() {
   const { published } = useLineups();
   const { visible, image } = useMaps();
+  const { visible: agents, avatar } = useAgents();
+  const { visible: weapons } = useWeapons();
   const profile = useProfile();
   const { search, byPath } = useMemo(() => {
-    const items = searchItemsFor(published, profile.active, visible, image);
+    const items = searchItemsFor(
+      published,
+      profile.active,
+      visible,
+      image,
+      agents,
+      avatar,
+      weapons,
+      weaponImage,
+    );
     return {
       search: createSearch(items),
       byPath: new Map(items.map((i) => [i.path, i])),
     };
-  }, [published, profile.active, visible, image]);
+  }, [published, profile.active, visible, image, agents, avatar, weapons]);
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);

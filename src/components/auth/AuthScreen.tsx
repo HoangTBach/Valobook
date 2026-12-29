@@ -399,14 +399,13 @@ export default function AuthScreen({
 }: {
   changePassword?: boolean;
 }) {
-  const { uid, ready, error, canCreate, active, signOut, recovery } =
-    useProfile();
+  const { uid, ready, error, canCreate, signOut, recovery } = useProfile();
   const router = useRouter();
   const go = ready && !recovery && !changePassword && canCreate && !error;
   useEffect(() => {
     if (!go) return;
-    router.replace(active ? routes.admin : routes.addLineup);
-  }, [go, router, active]);
+    router.replace(routes.admin);
+  }, [go, router]);
   if (recovery && changePassword)
     return (
       <Frame>

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import NavigationLink from "../NavigationLink";
 import Icon, { type IconName } from "@/components/ui/Icon";
 import s from "./Sidebar.module.css";
 type Props = {
@@ -21,9 +21,8 @@ export default function SidebarItem({
   onSelect,
 }: Props) {
   return (
-    <Link
+    <NavigationLink
       href={href}
-      prefetch={false}
       onClick={onSelect}
       className={image ? s.pin : s.link}
       aria-label={label}
@@ -45,6 +44,6 @@ export default function SidebarItem({
           {count === "pending" ? null : count}
         </span>
       )}
-    </Link>
+    </NavigationLink>
   );
 }
