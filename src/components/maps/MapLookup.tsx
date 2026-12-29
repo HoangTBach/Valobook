@@ -14,7 +14,9 @@ import NotFound from "@/app/not-found";
 import { useMaps } from "./MapProvider";
 import { LoadingMaps } from "./MapLibrary";
 import { mapUrl } from "@/lib/supabase/maps";
-import { Preview, GuidePhoto } from "../admin/Guide";
+import { useAgents } from "../agents/AgentProvider";
+import { GuidePhoto } from "../admin/Guide";
+import FilterDropdown from "../lineups/FilterDropdown";
 import ListFilter from "../ui/ListFilter";
 import Icon from "../ui/Icon";
 import RadarBoard from "./RadarBoard";
@@ -49,7 +51,7 @@ function Lookup({ map, rows }: { map: MapRecord; rows: Entry[] }) {
   const [agent, setAgent] = useState("");
   const [skill, setSkill] = useState("");
   const [team, setTeam] = useState("");
-  const [view, show] = useState<Entry>();
+  const { avatar } = useAgents();
   const list = useRef<HTMLDivElement>(null);
   const { ids, toggle } = useSaved();
   const matches = (r: Entry) =>
@@ -85,7 +87,7 @@ function Lookup({ map, rows }: { map: MapRecord; rows: Entry[] }) {
     select(value === selected ? "" : value);
     scrollResults();
   }
-  const unique = (values: string[]) => [...new Set(values)].sort();
+
   const count = map.sites.filter((v) => v !== "Mid").length;
   return (
     <section className={s.page}>
@@ -108,7 +110,7 @@ function Lookup({ map, rows }: { map: MapRecord; rows: Entry[] }) {
           <Icon name="maps" size={17} /> Đổi bản đồ
         </Link>
       </header>
-      <div className={s.columns}>
+      <div className={s.columns} data-panel-scroll>
         <section
           className={m.canvasCol + " " + s.board}
           aria-label="Tra cứu vị trí"
@@ -191,59 +193,31 @@ function Lookup({ map, rows }: { map: MapRecord; rows: Entry[] }) {
                 <Icon name="close" size={14} />
               </button>
             ) : results.length > 2 ? (
-              <button
-                className={s.more}
-                onClick={() =>
-                  list.current?.scrollBy({
-                    top: list.current.firstElementChild?.clientHeight ?? 270,
-                    behavior: "smooth",
-                  })
-                }
-              >
-                Cuộn để xem thêm
-                <Icon name="down" size={16} />
-              </button>
+              <span className={s.more}>
+                Cuộn để xem thêm <Icon name="down" size={16} />
+              </span>
             ) : null}
           </div>
           <div className={s.filters}>
-            <ListFilter
-              label="Đặc vụ"
-              all="Tất cả đặc vụ"
-              options={unique(rows.map((r) => r.agent))}
-              value={agent}
-              onChange={(v) => {
-                setAgent(v);
-                setSkill("");
-                scrollResults();
-              }}
-            />
-            <ListFilter
-              label="Kỹ năng"
-              all="Tất cả kỹ năng"
-              options={unique(
-                rows
-                  .filter((r) => !agent || agent === r.agent)
-                  .map((r) => r.skill),
-              )}
-              value={skill}
-              onChange={(v) => {
-                setSkill(v);
-                scrollResults();
-              }}
-            />
-            <ListFilter
-              label="Tất cả phe"
-              all="Tất cả phe"
-              options={[
-                { label: "Tấn công", value: "atk" },
-                { label: "Phòng thủ", value: "def" },
-              ]}
-              value={team}
-              onChange={(v) => {
-                setTeam(v);
-                scrollResults();
-              }}
-            />
+            {(["agent", "skill", "side"] as const).map((field) => (
+              <FilterDropdown
+                key={field}
+                field={field}
+                agent={agent}
+                mapRows={rows}
+                value={
+                  field === "agent" ? agent : field === "skill" ? skill : team
+                }
+                change={(key, next) => {
+                  if (key === "agent") {
+                    setAgent(next);
+                    if (next !== agent && next) setSkill("");
+                  } else if (key === "skill") setSkill(next);
+                  else setTeam(next);
+                  scrollResults();
+                }}
+              />
+            ))}
           </div>
           <div className={s.outcomes} ref={list}>
             {results.map((row) => {
@@ -252,10 +226,10 @@ function Lookup({ map, rows }: { map: MapRecord; rows: Entry[] }) {
                 : row.steps.findLast((step) => !!step.image);
               return (
                 <article key={row.id}>
-                  <button
-                    type="button"
+                  <Link
                     className={s.result}
-                    onClick={() => show(row)}
+                    href={routes.lineup(row.slug) + "?map=" + map.slug}
+                    prefetch={false}
                   >
                     <span className={s.photo}>
                       {photo ? (
@@ -275,7 +249,7 @@ function Lookup({ map, rows }: { map: MapRecord; rows: Entry[] }) {
                         height={82}
                         alt=""
                         unoptimized
-                        src={"/images/agents/" + row.agentSlug + ".webp"}
+                        src={avatar(row.agentSlug)}
                       />
                       <span className={s.copy}>
                         <span className={s.agent}>
@@ -304,7 +278,7 @@ function Lookup({ map, rows }: { map: MapRecord; rows: Entry[] }) {
                       </span>
                       <Icon name="right" size={17} />
                     </span>
-                  </button>
+                  </Link>
                   <button
                     type="button"
                     className={s.save}
@@ -348,15 +322,6 @@ function Lookup({ map, rows }: { map: MapRecord; rows: Entry[] }) {
           </div>
         </section>
       </div>
-      {view && (
-        <Preview
-          data={view}
-          files={{}}
-          initial={0}
-          close={() => show(undefined)}
-          reading
-        />
-      )}
     </section>
   );
 }

@@ -6,13 +6,16 @@ import { Search, X } from "lucide-react";
 import Icon from "@/components/ui/Icon";
 import { useMaps } from "./MapProvider";
 import { useLineups } from "../lineups/LineupProvider";
+import shared from "../admin/CatalogTable.module.css";
+import CatalogTable, { CatalogStatus } from "../admin/CatalogTable";
 import { mapUrl, removeMap, mapError } from "@/lib/supabase/maps";
 import type { MapRecord } from "@/types/map";
 import { routes } from "@/constants/routes";
 import { normalize } from "@/utils/search";
 import ListFilter from "../ui/ListFilter";
+import { Pager } from "../agents/AgentParts";
 import ViewToggle from "../ui/ViewToggle";
-import Dropdown from "../admin/Dropdown";
+import { FilterMenu } from "../lineups/FilterDropdown";
 import { Dialog } from "../admin/Dialog";
 import a from "../admin/Admin.module.css";
 import s from "./Maps.module.css";
@@ -82,9 +85,9 @@ const mapOrder = new Map(
 );
 
 const sorts = [
-  "Mặc định",
   "Tên A–Z",
-  "Nhiều lineup",
+  "Số lượng lineup ↓",
+  "Số lượng lineup ↑",
   "Mới nhất",
   "Vừa chỉnh sửa",
 ];
@@ -136,7 +139,7 @@ function Catalog({ admin }: { admin: boolean }) {
   const [status, setStatus] = useState("");
 
   const [sort, setSort] = useState(admin ? "Tên A–Z" : "");
-  const [grid, setGrid] = useState(true);
+  const [grid, setGrid] = useState(!admin);
   const [page, setPage] = useState(1);
   const [target, setTarget] = useState<MapRecord>();
   const [busy, setBusy] = useState(false);
@@ -163,8 +166,10 @@ function Catalog({ admin }: { admin: boolean }) {
       switch (sort) {
         case "Tên A–Z":
           return u.name.localeCompare(v.name, "vi");
-        case "Nhiều lineup":
-          return count(v) - count(u);
+        case "Số lượng lineup ↓":
+          return count(v) - count(u) || u.name.localeCompare(v.name, "vi");
+        case "Số lượng lineup ↑":
+          return count(u) - count(v) || u.name.localeCompare(v.name, "vi");
         case "Mới nhất":
           return v.created_at.localeCompare(u.created_at);
         case "Vừa chỉnh sửa":
@@ -204,28 +209,25 @@ function Catalog({ admin }: { admin: boolean }) {
     setPage(n);
     window.scrollTo({ top: 0, behavior: "instant" });
   }
+  function changeSort(next: string) {
+    setSort(next);
+    setPage(1);
+  }
   const sortMenu = (
-    <Dropdown
-      className={sort ? `${s.sort} ${s.sortSelected}` : s.sort}
-      label="Sắp xếp"
-      kind="sort"
-      placeholder="Sắp xếp"
-      options={sorts
-        .filter((value) => !admin || value !== "Mặc định")
-        .map((value) => ({ value }))}
+    <FilterMenu
+      field="sort"
+      choices={sorts}
       value={sort}
-      change={(value) => {
-        setSort(value);
-        setPage(1);
-      }}
+      onChange={changeSort}
     />
   );
   return (
-    <section className={`${s.page} ${s.catalog}`}>
+    <section
+      className={`${s.page} ${s.catalog} ${admin ? "" : shared.library}`}
+    >
       <header className={s.head}>
         <h1>{admin ? "Quản lý bản đồ" : "Bản đồ"}</h1>
         <span className={s.count}>{source.length} bản đồ</span>
-        {!admin && sortMenu}
         {admin && (
           <Link className={a.primary} href={routes.addMap}>
             <Icon name="plus" size={18} />
@@ -233,7 +235,10 @@ function Catalog({ admin }: { admin: boolean }) {
           </Link>
         )}
       </header>
-      <div className={s.tools} data-admin={admin}>
+      <div
+        className={admin ? s.tools : s.tools + " " + shared.toolbar}
+        data-admin={admin}
+      >
         {admin && (
           <SearchBox
             label="Tìm bản đồ"
@@ -274,7 +279,7 @@ function Catalog({ admin }: { admin: boolean }) {
             }}
           />
         )}
-        {admin && sortMenu}
+        {sortMenu}
         <ViewToggle
           value={grid ? "grid" : "list"}
           onChange={(v) => {
@@ -283,65 +288,104 @@ function Catalog({ admin }: { admin: boolean }) {
           }}
         />
       </div>
-      <div key={String(grid) + current} className={s.cards} data-grid={grid}>
-        {filtered.slice(start, start + size).map((m, i) => (
-          <article className={s.card} key={m.id}>
-            <Link
-              className={s.openCard}
-              href={admin ? routes.editMap(m.id) : routes.map(m.slug)}
-              aria-label={(admin ? "Chỉnh sửa " : "Tra cứu ") + m.name}
-              aria-describedby={`info-${m.id}`}
-            >
-              <div className={s.banner}>
-                <Image
-                  className={s.cover}
-                  src={mapUrl(m.image)}
-                  alt=""
-                  unoptimized
-                  loading={i < 6 ? "eager" : "lazy"}
-                  fill
-                />
-              </div>
-              <div className={s.caption}>
-                <h2 title={m.name}>{m.name}</h2>
-                <div id={`info-${m.id}`} className={s.metrics}>
-                  <span>{count(m)} lineup</span>
-                  <span>{siteCount(m)} site</span>
-                  {admin && (
-                    <span>
-                      {m.positions.filter((p) => p.enabled).length} vị trí
-                    </span>
-                  )}
-                </div>
-              </div>
-              {admin && (m.is_competitive || !m.is_active) && (
-                <span
-                  className={s.flag}
-                  data-hot={m.is_active && m.is_competitive}
-                >
-                  {m.is_active ? "Competitive" : "Đã ẩn"}
-                </span>
-              )}
-              <span className={admin ? s.edit : s.arrow}>
-                <Icon name={admin ? "edit" : "route"} size={admin ? 17 : 20} />
-              </span>
-            </Link>
-            {admin && (
-              <button
-                type="button"
-                className={s.delete}
-                aria-label={"Xóa " + m.name}
-                onClick={() => {
-                  setError("");
-                  setTarget(m);
-                }}
+      {!grid ? (
+        filtered.length ? (
+          <CatalogTable
+            key={[current, mode, status, query, sort].join("|")}
+            title={admin ? "Quản lý bản đồ" : "Bản đồ"}
+            kind="maps"
+            headings={["Bản đồ", "Số site", "Vị trí", "Lineup"]}
+            rows={filtered.slice(start, start + size).map((m) => ({
+              name: m.name,
+              href: admin ? routes.editMap(m.id) : routes.map(m.slug),
+              image: mapUrl(m.image),
+              cells: [
+                siteCount(m) + " site",
+                m.positions.filter((p) => p.enabled).length + " vị trí",
+                count(m) + " lineup",
+              ],
+              controls: admin
+                ? {
+                    edit: routes.editMap(m.id),
+                    status: (
+                      <CatalogStatus
+                        active={m.is_active}
+                        competitive={m.is_competitive}
+                      />
+                    ),
+                    remove: () => {
+                      setError("");
+                      setTarget(m);
+                    },
+                  }
+                : undefined,
+            }))}
+          />
+        ) : null
+      ) : (
+        <div key={String(grid) + current} className={s.cards} data-grid="true">
+          {filtered.slice(start, start + size).map((m, i) => (
+            <article className={s.card} key={m.id}>
+              <Link
+                className={s.openCard}
+                href={admin ? routes.editMap(m.id) : routes.map(m.slug)}
+                aria-label={(admin ? "Chỉnh sửa " : "Tra cứu ") + m.name}
+                aria-describedby={`info-${m.id}`}
               >
-                <Icon name="trash" size={17} />
-              </button>
-            )}
-          </article>
-        ))}
-      </div>
+                <div className={s.banner}>
+                  <Image
+                    className={s.cover}
+                    src={mapUrl(m.image)}
+                    alt=""
+                    unoptimized
+                    loading={i < 6 ? "eager" : "lazy"}
+                    fill
+                  />
+                </div>
+                <div className={s.caption}>
+                  <h2 title={m.name}>{m.name}</h2>
+                  <div id={`info-${m.id}`} className={s.metrics}>
+                    <span>{count(m)} lineup</span>
+                    <span>{siteCount(m)} site</span>
+                    {admin && (
+                      <span>
+                        {m.positions.filter((p) => p.enabled).length} vị trí
+                      </span>
+                    )}
+                  </div>
+                </div>
+                {admin && (m.is_competitive || !m.is_active) && (
+                  <span
+                    className={s.flag}
+                    data-hot={m.is_active && m.is_competitive}
+                  >
+                    {m.is_active ? "Competitive" : "Đã ẩn"}
+                  </span>
+                )}
+                <span className={admin ? s.edit : s.arrow}>
+                  <Icon
+                    name={admin ? "edit" : "route"}
+                    size={admin ? 17 : 20}
+                  />
+                </span>
+              </Link>
+              {admin && (
+                <button
+                  type="button"
+                  className={s.delete}
+                  aria-label={"Xóa " + m.name}
+                  onClick={() => {
+                    setError("");
+                    setTarget(m);
+                  }}
+                >
+                  <Icon name="trash" size={17} />
+                </button>
+              )}
+            </article>
+          ))}
+        </div>
+      )}
       {!filtered.length && (
         <div className={s.empty}>
           Không có bản đồ phù hợp.
@@ -357,45 +401,13 @@ function Catalog({ admin }: { admin: boolean }) {
           </button>
         </div>
       )}
-      <footer className={s.footer}>
-        <span aria-live="polite">
-          {filtered.length
-            ? "Hiển thị " +
-              (start + 1) +
-              "–" +
-              Math.min(start + size, filtered.length) +
-              " trong "
-            : ""}
-          {filtered.length} bản đồ
-        </span>
-        {total > 1 && (
-          <div>
-            <button
-              aria-label="Trang trước"
-              disabled={current === 1}
-              onClick={() => go(current - 1)}
-            >
-              ‹
-            </button>
-            {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
-              <button
-                key={n}
-                aria-current={current === n ? "page" : undefined}
-                onClick={() => go(n)}
-              >
-                {n}
-              </button>
-            ))}
-            <button
-              aria-label="Trang sau"
-              disabled={current === total}
-              onClick={() => go(current + 1)}
-            >
-              ›
-            </button>
-          </div>
-        )}
-      </footer>
+      <Pager
+        page={current}
+        total={filtered.length}
+        size={size}
+        label="bản đồ"
+        go={go}
+      />
       {target && (
         <Dialog
           title="Xóa bản đồ"
