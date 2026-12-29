@@ -1,0 +1,252 @@
+.detail {
+  height: auto;
+}
+.back {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 15px;
+  height: 40px;
+  border-radius: 9px;
+  background: var(--color-bg-surface);
+  white-space: nowrap;
+}
+.back img {
+  transform: rotate(180deg);
+}
+.back:hover {
+  background: var(--color-bg-hover);
+}
+.hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  height: clamp(
+    210px,
+    min(30.6cqw, calc(100dvh - var(--header-height) - 522px)),
+    420px
+  );
+  background: linear-gradient(#394658, #191e29);
+}
+.hero > span:first-child {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 4%;
+  font: 700 min(20cqw, 23vh)/1 var(--font-map);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: #ffffff0f;
+  white-space: nowrap;
+}
+.hero > img {
+  position: absolute;
+  object-fit: contain;
+  inset: 14.5% 8.5%;
+  width: 83%;
+  height: 71%;
+  animation: reveal 0.32s var(--ease);
+}
+.hero > span:last-child {
+  position: absolute;
+  left: 24px;
+  top: 24px;
+  border-radius: 10px;
+  background: var(--color-bg-primary);
+  padding: 9px 15px;
+  font-size: 16px;
+  gap: 9px;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+}
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 20px;
+}
+.panel {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-surface);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px 24px;
+}
+.panel h2 {
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: -0.5px;
+}
+.panel table {
+  width: calc(100% + 16px);
+  margin: -4px -8px;
+  border-spacing: 8px 4px;
+  table-layout: fixed;
+  flex: 1;
+}
+.panel thead td {
+  width: 12%;
+}
+.panel thead th {
+  color: var(--color-text-primary);
+  font-size: 15px;
+  border-radius: 7px;
+  height: 40px;
+  background: var(--color-bg-hover);
+  font-weight: 600;
+}
+.panel tbody th {
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  height: 50px;
+}
+.metric {
+  display: flex;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 600;
+  justify-content: flex-end;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.metric span {
+  flex: 1;
+  height: 8px;
+  background: var(--color-border);
+  border-radius: 6px;
+}
+.metric i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--color-primary);
+}
+.panel tr:nth-child(2) i,
+.panel tr:nth-child(3) i {
+  background: var(--color-success);
+}
+.panel tr:nth-child(3) i {
+  background: #92c5ff;
+}
+.panel p,
+.panel dl {
+  margin: 0;
+  padding-top: 15px;
+  border-top: 1px solid var(--color-border);
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+.panel p strong {
+  color: var(--color-success);
+  font-weight: 600;
+  margin-right: 7px;
+}
+.panel dl {
+  display: grid;
+  gap: 16px;
+}
+.panel dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 9px;
+  line-height: 21px;
+}
+.panel dt {
+  color: var(--color-text-muted);
+}
+.panel dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+@container (max-width:950px) {
+  .panels {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  }
+  .panel {
+    padding: 16px;
+  }
+  .panel thead th,
+  .panel p,
+  .panel dl {
+    font-size: 13px;
+  }
+  .metric {
+    gap: 6px;
+    font-size: 15px;
+  }
+}
+@container (max-width:755px) {
+  .panels {
+    grid-template-columns: 1fr;
+  }
+  .hero {
+    height: clamp(156px, 45cqw, 256px);
+  }
+  .hero > img {
+    top: 23%;
+    height: 65%;
+  }
+  .hero > span:last-child {
+    top: 10px;
+    left: 10px;
+    font-size: 13px;
+    padding: 5px 9px;
+    gap: 5px;
+  }
+  .panel dl {
+    gap: 10px;
+  }
+  .panel h2 {
+    font-size: 18px;
+  }
+}
+@container (max-width:460px) {
+  .back {
+    padding-inline: 10px;
+  }
+  .back span {
+    display: none;
+  }
+  .panel {
+    padding: 14px;
+    gap: 12px;
+  }
+  .panel table {
+    width: calc(100% + 10px);
+    margin-inline: -5px;
+    border-spacing: 5px;
+  }
+  .panel thead td {
+    width: 15%;
+  }
+  .panel thead th {
+    font-size: 11px;
+    height: 34px;
+    line-height: 15px;
+  }
+  .panel tbody th {
+    font-size: 12px;
+    height: 40px;
+  }
+  .metric {
+    flex-direction: column-reverse;
+    font-size: 14px;
+  }
+  .metric span {
+    width: 84%;
+    flex: none;
+    height: 4px;
+  }
+}

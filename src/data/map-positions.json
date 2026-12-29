@@ -1,0 +1,394 @@
+{
+  "abyss": [
+    {
+      "name": "A Site",
+      "site": "A",
+      "x": 48.4,
+      "y": 15.2
+    },
+    {
+      "name": "Atk Spawn",
+      "site": "Chung",
+      "x": 90.1,
+      "y": 42.3
+    },
+    {
+      "name": "B Main",
+      "site": "B",
+      "x": 62.4,
+      "y": 86
+    },
+    {
+      "name": "B Site",
+      "site": "B",
+      "x": 40.5,
+      "y": 85.8
+    }
+  ],
+  "ascent": [
+    {
+      "name": "A Generator",
+      "site": "A",
+      "x": 32.3,
+      "y": 18.6
+    },
+    {
+      "name": "A Lobby",
+      "site": "A",
+      "x": 60.3,
+      "y": 25.9
+    },
+    {
+      "name": "A Site",
+      "site": "A",
+      "x": 35,
+      "y": 14.2
+    },
+    {
+      "name": "B Default",
+      "site": "B",
+      "x": 29.4,
+      "y": 81.4
+    },
+    {
+      "name": "B Lobby",
+      "site": "B",
+      "x": 71.7,
+      "y": 66.3
+    },
+    {
+      "name": "B Site",
+      "site": "B",
+      "x": 28.5,
+      "y": 73.7
+    }
+  ],
+  "bind": [
+    {
+      "name": "A Short",
+      "site": "A",
+      "x": 62.4,
+      "y": 49.7
+    },
+    {
+      "name": "A Truck",
+      "site": "A",
+      "x": 71.8,
+      "y": 36
+    },
+    {
+      "name": "B Default",
+      "site": "B",
+      "x": 29.2,
+      "y": 31.2
+    },
+    {
+      "name": "Def Spawn",
+      "site": "Chung",
+      "x": 51.7,
+      "y": 10.4
+    }
+  ],
+  "breeze": [
+    {
+      "name": "A Lobby",
+      "site": "A",
+      "x": 70.3,
+      "y": 85.1
+    },
+    {
+      "name": "A Pyramids",
+      "site": "A",
+      "x": 84.7,
+      "y": 46.9
+    },
+    {
+      "name": "B Elbow",
+      "site": "B",
+      "x": 26.2,
+      "y": 50.6
+    },
+    {
+      "name": "B Site",
+      "site": "B",
+      "x": 7,
+      "y": 38.2
+    }
+  ],
+  "corrode": [
+    {
+      "name": "A Lobby",
+      "site": "A",
+      "x": 70.8,
+      "y": 26.2
+    },
+    {
+      "name": "A Site",
+      "site": "A",
+      "x": 39.8,
+      "y": 25.8
+    },
+    {
+      "name": "B Lobby",
+      "site": "B",
+      "x": 72,
+      "y": 61.7
+    },
+    {
+      "name": "B Tower",
+      "site": "B",
+      "x": 32.1,
+      "y": 74.6
+    }
+  ],
+  "fracture": [
+    {
+      "name": "A Default",
+      "site": "A",
+      "x": 82,
+      "y": 52.2
+    },
+    {
+      "name": "Atk Spawn",
+      "site": "Chung",
+      "x": 48.3,
+      "y": 81.7
+    },
+    {
+      "name": "B Default",
+      "site": "B",
+      "x": 9.3,
+      "y": 51.8
+    },
+    {
+      "name": "B Main",
+      "site": "B",
+      "x": 14,
+      "y": 69
+    }
+  ],
+  "haven": [
+    {
+      "name": "A Link",
+      "site": "A",
+      "x": 29,
+      "y": 32.4
+    },
+    {
+      "name": "A Site",
+      "site": "A",
+      "x": 40.2,
+      "y": 17
+    },
+    {
+      "name": "B Default",
+      "site": "B",
+      "x": 40.1,
+      "y": 50.1
+    },
+    {
+      "name": "C Default",
+      "site": "C",
+      "x": 38.2,
+      "y": 81.8
+    },
+    {
+      "name": "C Long",
+      "site": "C",
+      "x": 65.4,
+      "y": 87.4
+    },
+    {
+      "name": "Mid Courtyard",
+      "site": "Mid",
+      "x": 59,
+      "y": 50.6
+    }
+  ],
+  "icebox": [
+    {
+      "name": "A Belt",
+      "site": "A",
+      "x": 39.9,
+      "y": 82.3
+    },
+    {
+      "name": "A Default",
+      "site": "A",
+      "x": 69.1,
+      "y": 76.5
+    },
+    {
+      "name": "A Screens",
+      "site": "A",
+      "x": 70,
+      "y": 67.2
+    },
+    {
+      "name": "B Default",
+      "site": "B",
+      "x": 64.6,
+      "y": 18
+    },
+    {
+      "name": "B Green",
+      "site": "B",
+      "x": 41,
+      "y": 33.7
+    }
+  ],
+  "lotus": [
+    {
+      "name": "A Default",
+      "site": "A",
+      "x": 85.5,
+      "y": 38.1
+    },
+    {
+      "name": "A Link",
+      "site": "A",
+      "x": 60.5,
+      "y": 48.5
+    },
+    {
+      "name": "A Main",
+      "site": "A",
+      "x": 75.4,
+      "y": 53.7
+    },
+    {
+      "name": "A Root",
+      "site": "A",
+      "x": 69.2,
+      "y": 60.1
+    },
+    {
+      "name": "A Tree",
+      "site": "A",
+      "x": 85.5,
+      "y": 47.5
+    },
+    {
+      "name": "B Site",
+      "site": "B",
+      "x": 50.3,
+      "y": 45.9
+    },
+    {
+      "name": "C Hall",
+      "site": "C",
+      "x": 14.8,
+      "y": 34.9
+    },
+    {
+      "name": "C Site",
+      "site": "C",
+      "x": 14.8,
+      "y": 43.7
+    }
+  ],
+  "pearl": [
+    {
+      "name": "A Art",
+      "site": "A",
+      "x": 73.1,
+      "y": 54.5
+    },
+    {
+      "name": "A Restaurant",
+      "site": "A",
+      "x": 71,
+      "y": 59
+    },
+    {
+      "name": "B Link",
+      "site": "B",
+      "x": 46.9,
+      "y": 56.5
+    },
+    {
+      "name": "B Site",
+      "site": "B",
+      "x": 24.3,
+      "y": 46.4
+    }
+  ],
+  "split": [
+    {
+      "name": "A Lobby",
+      "site": "A",
+      "x": 65,
+      "y": 16.6
+    },
+    {
+      "name": "A Main",
+      "site": "A",
+      "x": 49.2,
+      "y": 20.8
+    },
+    {
+      "name": "B Lobby",
+      "site": "B",
+      "x": 68.7,
+      "y": 79.7
+    },
+    {
+      "name": "B Main",
+      "site": "B",
+      "x": 54.2,
+      "y": 86.8
+    }
+  ],
+  "summit": [
+    {
+      "name": "A Lobby",
+      "site": "A",
+      "x": 69.4,
+      "y": 75.6
+    },
+    {
+      "name": "A Site",
+      "site": "A",
+      "x": 91.7,
+      "y": 40.3
+    },
+    {
+      "name": "B Main",
+      "site": "B",
+      "x": 18.6,
+      "y": 49.1
+    },
+    {
+      "name": "B Site",
+      "site": "B",
+      "x": 15.1,
+      "y": 33.8
+    }
+  ],
+  "sunset": [
+    {
+      "name": "A Link",
+      "site": "A",
+      "x": 72.4,
+      "y": 35.9
+    },
+    {
+      "name": "A Site",
+      "site": "A",
+      "x": 75,
+      "y": 42.3
+    },
+    {
+      "name": "B Default",
+      "site": "B",
+      "x": 5.9,
+      "y": 55.2
+    },
+    {
+      "name": "B Lobby",
+      "site": "B",
+      "x": 30.7,
+      "y": 75.6
+    }
+  ]
+}
