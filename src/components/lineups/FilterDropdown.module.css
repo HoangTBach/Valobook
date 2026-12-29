@@ -97,13 +97,13 @@
     transform: translateY(0);
   }
 }
+.root[data-field="sort"] .panel,
 .root[data-field="site"] .panel,
 .root[data-field="side"] .panel {
   width: 200px;
 }
 .root[data-field="side"] .panel {
-  right: 0;
-  left: auto;
+  left: 0;
 }
 .find {
   flex: none;
@@ -199,10 +199,6 @@
     gap: 6px;
     font-size: 13px;
   }
-  .root[data-field="site"] .panel {
-    left: auto;
-    right: 0;
-  }
 }
 @container (max-width:925px) {
   .trigger {
@@ -211,28 +207,8 @@
   .trigger > span:first-child {
     display: none;
   }
-  .root[data-field="skill"] .panel {
-    left: auto;
-    right: 0;
-  }
-}
-@container (max-width:719px) {
-  .root[data-field="skill"] .panel {
-    left: 0;
-    right: auto;
-  }
-  .root[data-field="agent"] .panel {
-    left: auto;
-    right: 0;
-  }
 }
 @media (max-width: 640px) {
-  .root[data-field="agent"] .panel {
-    left: 50%;
-    right: auto;
-    translate: -50% 0;
-    width: min(244px, calc(100vw - 76px));
-  }
   .trigger {
     font-size: 14px;
     gap: 6px;
@@ -265,4 +241,69 @@
   .trigger {
     font-size: 13px;
   }
+}
+
+.panel[data-up="true"] {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+.root[data-field="skill"] .panel {
+  width: min(300px, calc(100vw - 24px));
+}
+.root[data-field="skill"] .option:not([data-all="true"]) {
+  height: 52px;
+}
+.label small {
+  display: block;
+  font-size: 11px;
+  color: var(--color-text-muted);
+  margin-top: 1px;
+}
+.option kbd {
+  background: var(--color-bg-hover);
+  padding: 3px 6px;
+  font-size: 11px;
+  border-radius: 5px;
+  color: var(--color-text-secondary);
+}
+.symbol {
+  flex: none;
+}
+.trigger .symbol {
+  width: 20px;
+}
+.root[data-scoped="true"] .trigger {
+  font-size: 13px;
+  gap: 6px;
+  padding-inline: 9px;
+}
+@container (max-width:1070px) {
+  .root[data-scoped="true"] .trigger > span:first-child {
+    display: none;
+  }
+}
+@container (max-width:420px) {
+  .root[data-scoped="true"] .trigger {
+    font-size: 12px;
+    gap: 3px;
+    padding-inline: 6px;
+  }
+}
+
+.root[data-field="sort"] {
+  --filter-height: 42px;
+  flex: none;
+  width: 144px;
+  margin-left: auto;
+  color: var(--color-text-secondary);
+}
+.root[data-field="sort"] .trigger > span:first-child {
+  display: inline-block;
+}
+.root[data-field="sort"] .option {
+  padding-inline: 8px;
+  gap: 8px;
+}
+.root[data-field="sort"] .symbol {
+  width: 18px;
 }

@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import MainLayout from "../components/layout/MainLayout";
 import "./globals.css";
 import AuthProvider from "@/components/auth/AuthProvider";
+import AgentProvider from "@/components/agents/AgentProvider";
+import WeaponProvider from "@/components/weapons/WeaponProvider";
 import MapProvider from "@/components/maps/MapProvider";
 import LineupProvider from "@/components/lineups/LineupProvider";
 
@@ -45,9 +47,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Suspense fallback={<p role="status">Đang tải ValoBook…</p>}>
           <AuthProvider>
             <MapProvider>
-              <LineupProvider>
-                <MainLayout>{children}</MainLayout>
-              </LineupProvider>
+              <AgentProvider>
+                <LineupProvider>
+                  <WeaponProvider>
+                    <MainLayout>{children}</MainLayout>
+                  </WeaponProvider>
+                </LineupProvider>
+              </AgentProvider>
             </MapProvider>
           </AuthProvider>
         </Suspense>
