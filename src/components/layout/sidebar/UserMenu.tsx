@@ -1,4 +1,4 @@
-import Link from "next/link";
+import NavigationLink from "../NavigationLink";
 import { routes } from "@/constants/routes";
 import Image from "next/image";
 import { useProfile } from "@/hooks/useProfile";
@@ -31,16 +31,15 @@ export default function UserMenu({ onSelect }: { onSelect?: () => void }) {
   if (!uid)
     return (
       <div className={s.account}>
-        <Link
+        <NavigationLink
           href={routes.login}
-          prefetch={false}
           className={s.link + " " + s.loginLink}
           aria-label="Đăng nhập"
           onClick={onSelect}
         >
           <Icon name="agents" />
           <span className={s.label}>Đăng nhập</span>
-        </Link>
+        </NavigationLink>
       </div>
     );
   return (
@@ -101,7 +100,7 @@ export default function UserMenu({ onSelect }: { onSelect?: () => void }) {
           Chỉnh sửa thông tin
         </button>
         {profile.canCreate && (
-          <Link
+          <NavigationLink
             className={s.menuAction}
             href={routes.password}
             onClick={() => {
@@ -111,7 +110,7 @@ export default function UserMenu({ onSelect }: { onSelect?: () => void }) {
           >
             <Icon name="lock" size={16} />
             Đổi mật khẩu
-          </Link>
+          </NavigationLink>
         )}
         <hr className={s.separator} />
         <button

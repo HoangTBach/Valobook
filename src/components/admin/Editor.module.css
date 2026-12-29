@@ -1652,3 +1652,21 @@
     line-height: 17px;
   }
 }
+
+/* Ba thông số cùng bật trên form tạo. */
+.createWrap .cols > .field:nth-child(3):has([data-kind="mouse"]) {
+  grid-column: 1/-1;
+}
+.stats:has(> div:nth-child(4)) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@container (max-width:520px) {
+  .stats:has(> div:nth-child(4)) {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 10px;
+  }
+  .stats > div:nth-child(3):has(+ div) {
+    border-left: 0;
+  }
+}

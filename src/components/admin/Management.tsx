@@ -7,23 +7,32 @@ import type { Entry } from "@/types/management";
 import { emptyFilters, matchesFilters, paginate } from "@/utils/lineups";
 import { lineupSearch } from "@/utils/search";
 import { sortLineups } from "@/utils/management";
+import { useProfile } from "@/hooks/useProfile";
 import { useLineups } from "@/components/lineups/LineupProvider";
 import LineupCard from "../lineups/LineupCard";
 import ViewToggle from "../ui/ViewToggle";
 import type { View } from "@/types/lineup";
 import LineupTable from "@/components/lineups/LineupTable";
-import FilterDropdown from "@/components/lineups/FilterDropdown";
+import FilterDropdown, {
+  FilterMenu,
+} from "@/components/lineups/FilterDropdown";
 import Icon from "@/components/ui/Icon";
-import Dropdown from "./Dropdown";
 import { DeleteDialog } from "./Dialog";
 import s from "./Admin.module.css";
 import f from "@/components/lineups/LineupFilters.module.css";
 import b from "@/components/lineups/LineupBrowser.module.css";
 
+const sortOrders: Record<string, string> = {
+  "Mới nhất": "new",
+  "Cũ nhất": "old",
+  "Tên A–Z": "name",
+  "Vừa sửa": "edited",
+};
 export default function Management() {
-  const { entries } = useLineups();
+  const { managed: entries } = useLineups();
+  const { active } = useProfile();
   const [query, setQuery] = useState(""),
-    [sort, setSort] = useState("new");
+    [sort, setSort] = useState("Mới nhất");
   const [view, setView] = useState<View>("list");
   const [page, setPage] = useState(1);
   const [filters, setFilters] = useState<Filters>(emptyFilters);
@@ -31,7 +40,7 @@ export default function Management() {
   const test = lineupSearch(query);
   const filtered = sortLineups(
     entries.filter((row) => matchesFilters(row, filters) && test(row)),
-    sort,
+    sortOrders[sort],
   );
   const result = paginate(filtered, view, page);
   function change(field: keyof Filters, value: string) {
@@ -49,7 +58,7 @@ export default function Management() {
   return (
     <section className={b.page + " " + s.manage}>
       <div className={b.heading}>
-        <h1>Quản lý lineup</h1>
+        <h1>{active ? "Quản lý lineup" : "Lineup của tôi"}</h1>
         <span role="status" className={b.count}>
           {result.total} lineup
         </span>
@@ -95,18 +104,12 @@ export default function Management() {
           ))}
         </div>
         <div className={s.displayTools}>
-          <Dropdown
-            className={s.sort}
-            kind="sort"
-            label="Sắp xếp"
+          <FilterMenu
+            field="sort"
+            choices={Object.keys(sortOrders)}
             value={sort}
-            options={[
-              { value: "new", label: "Mới nhất" },
-              { value: "old", label: "Cũ nhất" },
-              { value: "name", label: "Tên A–Z" },
-              { value: "edited", label: "Vừa sửa" },
-            ]}
-            change={(value) => {
+            includeDefault={false}
+            onChange={(value) => {
               setSort(value);
               setPage(1);
             }}

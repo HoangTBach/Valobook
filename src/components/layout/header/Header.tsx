@@ -7,6 +7,8 @@ import SearchBar from "@/components/search/SearchBar";
 import { sectionFor } from "@/constants/navigation";
 import { routes } from "@/constants/routes";
 import { useProfile } from "@/hooks/useProfile";
+import { useWeapons } from "@/components/weapons/WeaponProvider";
+import { useAgents } from "@/components/agents/AgentProvider";
 import { useMaps } from "@/components/maps/MapProvider";
 import { patch } from "@/constants/maps";
 import s from "./Header.module.css";
@@ -29,7 +31,18 @@ export default function Header({ path, expanded, onToggle }: Props) {
   const section = sectionFor(path);
   const { visible } = useMaps();
   const map = visible.find((m) => routes.map(m.slug) === path);
-  const adminMaps = section?.path === routes.adminMaps;
+  const agent = useAgents().visible.find((a) => routes.agent(a.slug) === path);
+  const weapon = useWeapons().visible.find(
+    (w) => routes.weapon(w.slug) === path,
+  );
+  const adminCatalog =
+    section &&
+    (section.path === routes.adminMaps ||
+      section.path === routes.adminAgents ||
+      section.path === routes.adminUsers ||
+      section.path === routes.adminWeapons)
+      ? section
+      : undefined;
   const profile = useProfile();
   return (
     <header className={s.header}>
@@ -57,19 +70,46 @@ export default function Header({ path, expanded, onToggle }: Props) {
         <span className={s.divider} />
         <nav className={s.trail} aria-label="Vị trí hiện tại">
           <span>
-            {section?.path === routes.admin || adminMaps
-              ? "Quản trị"
-              : section?.path === routes.saved
-                ? "Cá nhân"
-                : "Thư viện"}
+            {section?.path === routes.admin && profile.role === "creator"
+              ? "Cá nhân"
+              : section?.path === routes.admin || adminCatalog
+                ? "Quản trị"
+                : section?.path === routes.saved
+                  ? "Cá nhân"
+                  : "Thư viện"}
           </span>
           <Icon name="right" />
-          {adminMaps && path !== routes.adminMaps ? (
+          {path.startsWith("/lineups/") ? (
             <>
-              <Link href={routes.adminMaps}>Quản lý bản đồ</Link>
+              <Link href="/">Lineup</Link>
+              <Icon name="right" />
+              <strong>Chi tiết lineup</strong>
+            </>
+          ) : weapon ? (
+            <>
+              {" "}
+              <Link href={routes.weapons}>Vũ khí</Link>
+              <Icon name="right" />
+              <strong>{weapon.name}</strong>
+            </>
+          ) : agent ? (
+            <>
+              <Link href={routes.agents}>Đặc vụ</Link>
+              <Icon name="right" />
+              <strong>{agent.name}</strong>
+            </>
+          ) : adminCatalog && path !== adminCatalog.path ? (
+            <>
+              <Link href={adminCatalog.path}>{adminCatalog.label}</Link>
               <Icon name="right" />
               <strong>
-                {path === routes.addMap ? "Thêm bản đồ" : "Chỉnh sửa"}
+                {path === routes.addMap
+                  ? "Thêm bản đồ"
+                  : path === routes.addWeapon
+                    ? "Thêm vũ khí"
+                    : path === routes.addAgent
+                      ? "Thêm đặc vụ"
+                      : "Chỉnh sửa"}
               </strong>
             </>
           ) : map ? (
@@ -80,7 +120,11 @@ export default function Header({ path, expanded, onToggle }: Props) {
             </>
           ) : section?.path === routes.admin && path !== routes.admin ? (
             <>
-              <Link href={routes.admin}>Quản lý lineup</Link>
+              <Link href={routes.admin}>
+                {profile.role === "creator"
+                  ? "Lineup của tôi"
+                  : "Quản lý lineup"}
+              </Link>
               <Icon name="right" />
               <strong aria-current="page">
                 {path === routes.addLineup ? "Thêm lineup" : "Chỉnh sửa"}
@@ -92,7 +136,9 @@ export default function Header({ path, expanded, onToggle }: Props) {
             </Suspense>
           ) : (
             <strong aria-current="page">
-              {section?.label ?? "Không tìm thấy trang"}
+              {section?.path === routes.admin && profile.role === "creator"
+                ? "Lineup của tôi"
+                : (section?.label ?? "Không tìm thấy trang")}
             </strong>
           )}
         </nav>

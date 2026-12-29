@@ -10,11 +10,18 @@ import s from "./Admin.module.css";
 export default function Access({
   children,
   create = false,
+  accounts = false,
 }: {
   children: ReactNode;
   create?: boolean;
+  accounts?: boolean;
 }) {
-  const { loading, problem, reload } = useLineups();
+  const lib = useLineups();
+  const loading = !accounts && (lib.loading || (create && lib.managing));
+  const problem = accounts
+    ? ""
+    : lib.problem || (create ? lib.accessProblem : "");
+  const reload = lib.reload;
   const { uid, ready, active, canCreate, error, signingOut, signOut } =
     useProfile();
   const router = useRouter();

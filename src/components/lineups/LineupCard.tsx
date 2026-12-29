@@ -7,17 +7,8 @@ import type { Lineup } from "@/types/lineup";
 import { sides } from "@/utils/lineups";
 import s from "./LineupCard.module.css";
 
-// Chỉ tám đặc vụ có ảnh toàn thân. Các thẻ còn lại dùng ảnh đại diện có sẵn.
-const portraits = new Set([
-  "brimstone",
-  "fade",
-  "gekko",
-  "kayo",
-  "killjoy",
-  "raze",
-  "sova",
-  "viper",
-]);
+import { useAgents } from "../agents/AgentProvider";
+import { agentUrl } from "@/lib/supabase/agents";
 
 export function SideBadge({ side }: { side: string }) {
   return (
@@ -51,18 +42,29 @@ export function Positions({
     </span>
   );
 }
-type Props = { item: Lineup } & (
+type Props = { item: Lineup; savedOnly?: boolean } & (
   | { saved: boolean; onToggle: (id: string) => void; onDelete?: never }
   | { onDelete: (id: string) => void; saved?: never; onToggle?: never }
 );
-export default function LineupCard({ item, saved, onToggle, onDelete }: Props) {
+export default function LineupCard({
+  item,
+  savedOnly,
+  saved,
+  onToggle,
+  onDelete,
+}: Props) {
   const { image: mapImage } = useMaps();
-  const full = portraits.has(item.agentSlug);
+  const { bySlug, avatar } = useAgents();
+  const art = bySlug.get(item.agentSlug)?.portrait;
+  const full = !!art;
   return (
     <article className={s.card}>
       <Link
-        href={onDelete ? routes.editLineup(item.id) : routes.lineup(item.slug)}
-        aria-label={onDelete ? "Chỉnh sửa " + item.goal : undefined}
+        href={routes.lineup(
+          item.slug,
+          onDelete ? "admin" : savedOnly ? "saved" : undefined,
+        )}
+        aria-label={onDelete ? "Xem " + item.goal : undefined}
         prefetch={false}
         className={s.link}
       >
@@ -76,11 +78,7 @@ export default function LineupCard({ item, saved, onToggle, onDelete }: Props) {
             className={s.map}
           />
           <Image
-            src={
-              (full ? "/images/portraits/" : "/images/agents/") +
-              item.agentSlug +
-              ".webp"
-            }
+            src={art ? agentUrl(art) : avatar(item.agentSlug)}
             alt=""
             width={full ? 552 : 192}
             height={full ? 502 : 192}
@@ -102,9 +100,15 @@ export default function LineupCard({ item, saved, onToggle, onDelete }: Props) {
       </Link>
       {onDelete ? (
         <>
-          <span className={s.bookmark + " " + s.edit} aria-hidden>
+          <Link
+            className={s.bookmark + " " + s.edit}
+            href={routes.editLineup(item.id)}
+            prefetch={false}
+            aria-label={"Sửa " + item.goal}
+            title="Chỉnh sửa"
+          >
             <Icon name="edit" size={16} />
-          </span>
+          </Link>
           <button
             type="button"
             className={s.bookmark + " " + s.trash}

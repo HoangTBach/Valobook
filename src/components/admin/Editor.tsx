@@ -7,7 +7,7 @@ import { useMaps } from "@/components/maps/MapProvider";
 import { pinDefaults, pinOverrides, coords, findPoint } from "@/utils/maps";
 import { patch } from "@/constants/maps";
 import { routes } from "@/constants/routes";
-import { agents } from "@/constants/abilities";
+import { useAgents } from "../agents/AgentProvider";
 import {
   ArrowLeftRight,
   ArrowDownUp,
@@ -25,7 +25,8 @@ import {
   checkFile,
   stepTitles,
   validateDraft,
-  usesBow,
+  configureSkill,
+  controlsFor,
 } from "@/utils/management";
 import { saveEntry } from "@/lib/supabase/lineups";
 import { useProfile } from "@/hooks/useProfile";
@@ -119,7 +120,7 @@ function Choices({
 }
 function EditTarget() {
   const id = useSearchParams().get("id");
-  const { entries } = useLineups();
+  const { managed: entries } = useLineups();
   const row = entries.find((x) => x.id === id);
   return row ? (
     <Form key={row.id} entry={row} />
@@ -133,7 +134,16 @@ function EditTarget() {
   );
 }
 export default function Editor({ editing = false }: { editing?: boolean }) {
+  const roster = useAgents();
   const catalog = useMaps();
+  if (roster.loading) return <p className={a.wait}>Đang tải đặc vụ…</p>;
+  if (roster.problem || (!editing && !roster.visible.length))
+    return (
+      <div className={a.wait}>
+        {roster.problem || "Chưa có đặc vụ đang hiển thị."}
+        <button onClick={roster.reload}>Thử lại</button>
+      </div>
+    );
   if (catalog.loading) return <p className={a.wait}>Đang tải bản đồ…</p>;
   if (!catalog.maps.length || (!editing && !catalog.visible.length))
     return <p className={a.wait}>Chưa có bản đồ đang hiển thị.</p>;
@@ -142,13 +152,38 @@ export default function Editor({ editing = false }: { editing?: boolean }) {
 function Form({ entry }: { entry?: Entry }) {
   const { maps: all, visible, image: mapImage } = useMaps();
   const maps = all.filter((m) => m.is_active || m.slug === entry?.mapSlug);
+  const roster = useAgents();
+  const agents = roster.agents
+    .filter((x) => x.is_active || x.slug === entry?.agentSlug)
+    .map((x) => {
+      const skills = x.skills.map((k) => ({
+        ...k,
+        agent: x.name,
+        agentSlug: x.slug,
+      }));
+      return {
+        agent: x.name,
+        agentSlug: x.slug,
+        skills,
+        initial: skills.find((k) => k.key === x.preferred) ?? skills[0],
+      };
+    })
+    .sort((a, b) => a.agent.localeCompare(b.agent, "vi"));
+  function skillFor(row: Draft) {
+    const ability = agents
+      .find((a) => a.agentSlug === row.agentSlug)
+      ?.skills.find((s) => s.key === row.key);
+    return ability ?? row;
+  }
   function fresh() {
     const first =
       visible.find((m) => m.slug === examples[0].mapSlug) ??
       visible[0] ??
       maps[0];
+    const base =
+      agents.find((a) => a.agentSlug === examples[0].agentSlug) ?? agents[0];
     return {
-      ...blankDraft(examples[0], patch),
+      ...changeSkill(blankDraft(examples[0], patch), base.initial),
       mapSlug: first.slug,
       map: first.name,
       site: first.sites[0],
@@ -156,13 +191,13 @@ function Form({ entry }: { entry?: Entry }) {
   }
   const { entries, notify, sync } = useLineups();
   const profile = useProfile();
-  const destination = profile.active ? routes.admin : routes.home;
+  const destination = routes.admin;
   const { ids } = useSaved();
   const [original] = useState(entry);
   const [data, setData] = useState<Draft>(() =>
     entry
       ? {
-          ...fromEntry(entry),
+          ...configureSkill(fromEntry(entry), skillFor(entry)),
           pins: pinDefaults(
             entry,
             maps.find((m) => m.slug === entry.mapSlug)?.positions ?? [],
@@ -215,7 +250,10 @@ function Form({ entry }: { entry?: Entry }) {
       return;
     }
     setFiles((old) => ({ ...old, [tab]: file }));
-    step({ text: data.steps[tab].text });
+    step({
+      text: data.steps[tab].text,
+      mouseButton: data.steps[tab].mouseButton,
+    });
   }
   useEffect(() => {
     if (!dirty || busy) return;
@@ -246,6 +284,7 @@ function Form({ entry }: { entry?: Entry }) {
   }
   const available =
     agents.find((x) => x.agentSlug === data.agentSlug)?.skills ?? [];
+  const controls = controlsFor(skillFor(data));
   const knownSkill = available.some((item) => item.skill === data.skill);
   const places = [
     ...new Set([
@@ -265,7 +304,10 @@ function Form({ entry }: { entry?: Entry }) {
   const templates = templateIds
     .map((id) => entries.find((x) => x.id === id))
     .filter(
-      (x): x is Entry => !!x && visible.some((m) => m.slug === x.mapSlug),
+      (x): x is Entry =>
+        !!x &&
+        roster.bySlug.get(x.agentSlug)?.is_active === true &&
+        visible.some((m) => m.slug === x.mapSlug),
     );
   function mapChange(name: string) {
     const next = maps.find((m) => m.name === name)!;
@@ -283,16 +325,19 @@ function Form({ entry }: { entry?: Entry }) {
     change(changeSkill(data, agents.find((a) => a.agent === name)!.initial));
   }
   function saveTemplate(row: Entry) {
+    const draft = configureSkill(fromEntry(row), skillFor(row));
     setData({
-      ...fromEntry(row),
+      ...draft,
       pins: pinDefaults(
         row,
         maps.find((m) => m.slug === row.mapSlug)?.positions ?? [],
       ),
       id: "",
       slug: "",
-      steps: row.steps.map((x) =>
-        x.image && !x.image.startsWith("/") ? { text: x.text } : x,
+      steps: draft.steps.map((x) =>
+        x.image && !x.image.startsWith("/")
+          ? { text: x.text, mouseButton: x.mouseButton }
+          : x,
       ),
     });
     setDirty(true);
@@ -306,7 +351,7 @@ function Form({ entry }: { entry?: Entry }) {
     const msg =
       !map || !areas.includes(data.site)
         ? "Hãy chọn lại bản đồ và khu vực."
-        : validateDraft(data);
+        : validateDraft(data, controls);
     if (msg) {
       setError(msg);
       setShowGuide(false);
@@ -321,6 +366,7 @@ function Form({ entry }: { entry?: Entry }) {
         original,
         files,
         profile.uid,
+        controls,
       );
       sync(row);
       setDirty(false);
@@ -351,7 +397,7 @@ function Form({ entry }: { entry?: Entry }) {
       value={data.agent}
       options={agents.map((a) => ({
         value: a.agent,
-        image: "/images/agents/" + a.agentSlug + ".webp",
+        image: roster.avatar(a.agentSlug),
       }))}
       change={agentChange}
     />
@@ -360,6 +406,7 @@ function Form({ entry }: { entry?: Entry }) {
     <Dropdown
       className={s.field}
       kind="skill"
+      agentSlug={data.agentSlug}
       label="Kỹ năng"
       value={data.skill}
       options={[
@@ -383,26 +430,47 @@ function Form({ entry }: { entry?: Entry }) {
       label="Thao tác"
       placeholder="Chọn thao tác"
       value={data.action}
-      options={actions.map((value) => ({ value }))}
+      options={actions
+        .filter((a) => a !== "Ném chuột phải" || !controls.includes("mouse"))
+        .map((value) => ({ value }))}
       change={(action) => change({ action })}
     />
   );
-  const extra = usesBow(data) && (
+  const extra = controls.length > 0 && (
     <>
-      <Choices
-        kind="charge"
-        label="Lực bắn"
-        options={chargeLabels}
-        selected={data.charge ?? 2}
-        choose={(charge) => change({ charge })}
-      />
-      <Choices
-        kind="bounce"
-        label="Số lần nảy"
-        options={["0 lần", "1 lần", "2 lần"]}
-        selected={data.bounces ?? 0}
-        choose={(bounces) => change({ bounces })}
-      />
+      {controls.includes("charge") && (
+        <Choices
+          kind="charge"
+          label="Lực bắn"
+          options={chargeLabels}
+          selected={data.charge ?? 2}
+          choose={(charge) => change({ charge })}
+        />
+      )}
+      {controls.includes("bounces") && (
+        <Choices
+          kind="bounce"
+          label="Số lần nảy"
+          options={["0 lần", "1 lần", "2 lần"]}
+          selected={data.bounces ?? 0}
+          choose={(bounces) => change({ bounces })}
+        />
+      )}
+      {controls.includes("mouse") && (
+        <Choices
+          kind="mouse"
+          label="Nút chuột"
+          options={["Chuột trái", "Chuột phải"]}
+          selected={data.steps[1].mouseButton === "right" ? 1 : 0}
+          choose={(index) =>
+            change({
+              steps: data.steps.map((s, i) =>
+                i === 1 ? { ...s, mouseButton: index ? "right" : "left" } : s,
+              ),
+            })
+          }
+        />
+      )}
     </>
   );
   const side = (
@@ -573,7 +641,7 @@ function Form({ entry }: { entry?: Entry }) {
               {action}
               {extra}
             </>,
-            true,
+            controls.length === 2,
           )
         : action}
     </>
@@ -595,7 +663,7 @@ function Form({ entry }: { entry?: Entry }) {
           {action}
         </>,
       )}
-      {extra && cols(extra)}
+      {controls.length === 1 ? extra : extra && cols(extra)}
       {cols(
         <>
           {side}
@@ -634,11 +702,10 @@ function Form({ entry }: { entry?: Entry }) {
             </Link>
             <Icon name="right" size={16} />
             <button onClick={leave}>
-              {profile.active ? "Quản lý lineup" : "Thư viện"}
+              {profile.active ? "Quản lý lineup" : "Lineup của tôi"}
             </button>
             <button onClick={leave}>
-              <Icon name="steps" size={17} />{" "}
-              {profile.active ? "Lineup của tôi" : "Về thư viện"}
+              <Icon name="steps" size={17} /> {"Về danh sách"}
             </button>
             <Image
               src={profile.avatar}

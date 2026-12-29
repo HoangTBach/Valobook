@@ -26,6 +26,7 @@ const files = {
   lineups: "lineups",
   maps: "maps",
   agents: "agents",
+  users: "user",
   weapons: "weapons",
   grid: "layout-grid",
   saved: "saved",

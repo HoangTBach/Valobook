@@ -22,7 +22,14 @@ export default function LineupFilters({
 }: Props) {
   const list = view === "list";
   function field(key: keyof Filters) {
-    return <FilterDropdown field={key} value={filters[key]} change={change} />;
+    return (
+      <FilterDropdown
+        agent={filters.agent}
+        field={key}
+        value={filters[key]}
+        change={change}
+      />
+    );
   }
   return (
     <div
@@ -56,12 +63,8 @@ export default function LineupFilters({
         )}
         {field("map")}
         {field("agent")}
-        {!list && (
-          <>
-            {field("skill")}
-            {field("site")}
-          </>
-        )}
+        {field("skill")}
+        {!list && field("site")}
         {field("side")}
       </div>
       <div className={s.tools}>

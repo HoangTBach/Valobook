@@ -7,6 +7,7 @@ import {
   type MouseEvent,
   type KeyboardEvent,
 } from "react";
+import { useAgents } from "../agents/AgentProvider";
 import Image from "next/image";
 import { Search, RotateCcw, X, Pencil } from "lucide-react";
 import Icon from "@/components/ui/Icon";
@@ -40,6 +41,16 @@ export function Stats({ data }: { data: Draft }) {
       <div>
         Thao tác<strong>{data.action || "Chưa chọn"}</strong>
       </div>
+      {data.steps[1]?.mouseButton && (
+        <div>
+          Nút chuột
+          <strong>
+            {data.steps[1].mouseButton === "right"
+              ? "Chuột phải"
+              : "Chuột trái"}
+          </strong>
+        </div>
+      )}
       {data.charge !== null && (
         <div>
           Lực bắn<strong>{chargeLabels[data.charge]}</strong>
@@ -208,7 +219,7 @@ function Tabs({ tab, onTab }: { tab: number; onTab: (i: number) => void }) {
     </div>
   );
 }
-function Zoom({
+export function Zoom({
   aim,
   step,
   file,
@@ -428,7 +439,9 @@ export function StepPanel({
           </div>
         </div>
       )}
-      {data.charge !== null && <Stats data={data} />}
+      {(data.charge !== null ||
+        data.bounces !== null ||
+        data.steps[1]?.mouseButton) && <Stats data={data} />}
       <label className={s.note}>
         <span>
           Mô tả {stepTitles[tab].toLowerCase()}{" "}
@@ -474,6 +487,7 @@ export function Preview({
   const [tab, setTab] = useState(initial);
   const [zoom, setZoom] = useState(false);
   const step = data.steps[tab];
+  const { avatar } = useAgents();
   return (
     <Dialog
       title={reading ? "Hướng dẫn lineup" : "Xem trước"}
@@ -484,7 +498,7 @@ export function Preview({
       <div className={s.person}>
         <Image
           unoptimized
-          src={"/images/agents/" + data.agentSlug + ".webp"}
+          src={avatar(data.agentSlug)}
           width={44}
           height={44}
           alt=""
@@ -522,7 +536,9 @@ export function Preview({
           <GuidePhoto step={step} file={files[tab]} aim={tab === 1} />
         </button>
       )}
-      {data.charge !== null && <Stats data={data} />}
+      {(data.charge !== null ||
+        data.bounces !== null ||
+        data.steps[1]?.mouseButton) && <Stats data={data} />}
       <p className={s.description}>{step.text || "Chưa có mô tả."}</p>
       <div className={a.end}>
         <button className={a.secondary} onClick={close}>
@@ -716,6 +732,7 @@ export function Templates({
   close: () => void;
 }) {
   const { image: mapImage } = useMaps();
+  const { avatar } = useAgents();
   return (
     <Dialog title="Chọn mẫu lineup" width={574} close={close}>
       <h2>Chọn mẫu lineup</h2>
@@ -727,7 +744,7 @@ export function Templates({
           <button key={row.id} onClick={() => choose(row)}>
             <Image
               unoptimized
-              src={"/images/agents/" + row.agentSlug + ".webp"}
+              src={avatar(row.agentSlug)}
               width={48}
               height={48}
               alt=""

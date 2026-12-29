@@ -1,12 +1,5 @@
 "use client";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-  type CSSProperties,
-  type PointerEvent as Pointer,
-} from "react";
+import { useEffect, useState, type ReactNode, type CSSProperties } from "react";
 import Image from "next/image";
 import {
   MousePointer2,
@@ -22,6 +15,8 @@ import {
 } from "lucide-react";
 import type { MapPoint } from "@/types/map";
 import type { Point, Pins } from "@/types/management";
+import { MAX_MAP_ZOOM, useMapZoom } from "@/hooks/useMapZoom";
+import { useMapDrag } from "@/hooks/useMapDrag";
 import { pointAt } from "@/utils/management";
 import Icon from "../ui/Icon";
 import s from "./Maps.module.css";
@@ -40,12 +35,6 @@ type Props = {
   toolbarStart?: ReactNode;
   children?: ReactNode;
 };
-type Drag = {
-  id: number;
-  x: number;
-  y: number;
-  marker: MapPoint;
-};
 export default function RadarBoard({
   src,
   points,
@@ -61,15 +50,10 @@ export default function RadarBoard({
   children,
 }: Props) {
   const [mode, setMode] = useState<"add" | "select">("select");
-  const [zoom, setZoom] = useState(1);
+  const { zoom, scale, viewport, plane } = useMapZoom<HTMLDivElement>();
   const [labels, setLabels] = useState(!compact);
   const [large, setLarge] = useState(false);
-  const [moving, setMoving] = useState<MapPoint>();
   const [failed, setFailed] = useState("");
-  const viewport = useRef<HTMLDivElement>(null),
-    plane = useRef<HTMLDivElement>(null);
-  const drag = useRef<Drag | null>(null);
-  const skip = useRef(false);
   const editing = !!onMove;
   useEffect(() => {
     function escape(e: KeyboardEvent) {
@@ -81,19 +65,6 @@ export default function RadarBoard({
     document.addEventListener("keydown", escape);
     return () => document.removeEventListener("keydown", escape);
   }, []);
-  function scale(n: number) {
-    const el = viewport.current;
-    if (!el) return;
-    const factor = n / zoom;
-    const x =
-      (el.scrollLeft + el.clientWidth / 2) * factor - el.clientWidth / 2;
-    const y =
-      (el.scrollTop + el.clientHeight / 2) * factor - el.clientHeight / 2;
-    setZoom(n);
-    requestAnimationFrame(() =>
-      el.scrollTo({ left: x, top: y, behavior: "instant" }),
-    );
-  }
   function hit(e: { clientX: number; clientY: number }) {
     return pointAt(
       e.clientX,
@@ -101,38 +72,10 @@ export default function RadarBoard({
       plane.current!.getBoundingClientRect(),
     );
   }
-  function start(e: Pointer<HTMLDivElement>) {
-    skip.current = false;
-    if (e.button !== 0 || !e.isPrimary) return;
-    const target = (e.target as HTMLElement).closest<HTMLElement>("[data-pin]");
-    const marker = points.find((p) => p.id === target?.dataset.pin);
-    if (!marker || !editing || mode !== "select") return;
-    drag.current = {
-      id: e.pointerId,
-      x: e.clientX,
-      y: e.clientY,
-      marker,
-    };
-    (target ?? e.currentTarget).setPointerCapture(e.pointerId);
-  }
-  function move(e: Pointer<HTMLDivElement>) {
-    const d = drag.current;
-    if (
-      !d ||
-      d.id !== e.pointerId ||
-      (!skip.current && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4)
-    )
-      return;
-    skip.current = true;
-    setMoving({ ...d.marker, ...hit(e) });
-  }
-  function finish(e: Pointer<HTMLDivElement>) {
-    const d = drag.current;
-    if (d && d.id === e.pointerId && skip.current)
-      onMove?.({ ...d.marker, ...hit(e) });
-    drag.current = null;
-    setMoving(undefined);
-  }
+  const { moving, handlers } = useMapDrag(
+    zoom > 1,
+    onMove && mode === "select" ? { points, hit, onMove } : undefined,
+  );
   const addMode = editing && mode === "add";
   return (
     <div className={s.board} data-large={large} data-compact={!!compact}>
@@ -190,13 +133,13 @@ export default function RadarBoard({
             setMode("select");
           }}
         >
-          {zoom === 1 ? <RotateCcw /> : zoom * 100 + "%"}
+          {zoom === 1 ? <RotateCcw /> : Math.round(zoom * 100) + "%"}
         </button>
         <button
           type="button"
           aria-label="Phóng to minimap"
           title="Phóng to"
-          disabled={zoom === 4}
+          disabled={zoom === MAX_MAP_ZOOM}
           onClick={() => scale(zoom + 0.5)}
         >
           <Plus />
@@ -234,20 +177,19 @@ export default function RadarBoard({
           ref={viewport}
           data-tool={mode}
           data-zoom={zoom > 1}
+          {...handlers}
         >
           <div
             className={s.plane}
             ref={plane}
-            style={{ width: zoom * 100 + "%", "--zoom": zoom } as CSSProperties}
-            onPointerDown={start}
-            onPointerMove={move}
-            onPointerUp={finish}
-            onPointerCancel={() => {
-              setMoving(undefined);
-              drag.current = null;
-            }}
+            style={
+              {
+                width: Math.round(zoom * 100) + "%",
+                "--zoom": zoom,
+              } as CSSProperties
+            }
             onClick={(e) => {
-              if (skip.current || !onPlace || (editing && !addMode)) return;
+              if (!onPlace || (editing && !addMode)) return;
               onPlace(hit(e));
               if (addMode) setMode("select");
             }}
@@ -306,10 +248,8 @@ export default function RadarBoard({
                   style={{ left: p.x + "%", top: p.y + "%" }}
                   onClick={(e) => {
                     e.stopPropagation();
-                    if (!skip.current || !e.detail) {
-                      onSelect(p);
-                      setMode("select");
-                    }
+                    onSelect(p);
+                    setMode("select");
                   }}
                 >
                   <span />

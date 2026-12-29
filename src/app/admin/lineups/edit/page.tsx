@@ -5,7 +5,7 @@ export const metadata = { title: "Chỉnh sửa lineup" };
 export default function Page() {
   return (
     <Suspense fallback={<p>Đang tải lineup…</p>}>
-      <Access>
+      <Access create>
         <Editor editing />
       </Access>
     </Suspense>

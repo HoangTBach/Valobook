@@ -9,7 +9,7 @@ import {
 } from "react";
 import Icon from "@/components/ui/Icon";
 import { normalize } from "@/utils/search";
-import SkillIcon from "./SkillIcon";
+import AbilityIcon from "../agents/AbilityIcon";
 import s from "./Dropdown.module.css";
 
 type Item = {
@@ -20,6 +20,7 @@ type Item = {
   shortcut?: string;
 };
 type Props = {
+  agentSlug?: string;
   kind:
     "map" | "agent" | "skill" | "action" | "from" | "to" | "sort" | "filter";
   label: string;
@@ -38,6 +39,7 @@ function matches(item: Item, query: string) {
 }
 
 export default function Dropdown({
+  agentSlug = "",
   kind,
   label,
   value,
@@ -286,7 +288,13 @@ export default function Dropdown({
             onClick={() => (open ? close() : show())}
           >
             {sortable && <Icon name="sort" size={17} />}
-            {kind === "skill" && <SkillIcon skill={value} />}
+            {kind === "skill" && (
+              <AbilityIcon
+                slug={agentSlug}
+                code={selected?.shortcut ?? ""}
+                skill={value}
+              />
+            )}
             {tile ? (
               <span>
                 {label}
@@ -351,7 +359,13 @@ export default function Dropdown({
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => choose(item)}
                 >
-                  {kind === "skill" && <SkillIcon skill={item.value} />}
+                  {kind === "skill" && (
+                    <AbilityIcon
+                      slug={agentSlug}
+                      code={item.shortcut ?? ""}
+                      skill={item.value}
+                    />
+                  )}
                   {item.image && (
                     <Image
                       alt=""

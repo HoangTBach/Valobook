@@ -31,8 +31,8 @@
   grid-column: 1/-1;
 }
 .toolbar[data-view="list"] .fields {
-  grid-template-columns: minmax(160px, 330fr) 148fr 150fr 132fr;
-  max-width: 790px;
+  grid-template-columns: minmax(155px, 260fr) 148fr 150fr 150fr 122fr;
+  max-width: 920px;
 }
 .search,
 .sides,
@@ -178,7 +178,7 @@
     width: auto;
   }
   .toolbar[data-view="list"] .fields {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .toolbar[data-view="list"] .search {
     grid-column: 1/-1;
@@ -199,14 +199,13 @@
     display: none;
   }
   .toolbar:is([data-view="list"], [data-view="grid"]) .fields {
-    grid-template-columns: 132fr 130fr minmax(86px, 86fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
   .toolbar[data-view="grid"] [data-field="side"] {
     display: block;
   }
-  .toolbar [data-field="site"],
-  .toolbar [data-field="skill"] {
+  .toolbar [data-field="site"] {
     display: none;
   }
   .search input {
@@ -215,6 +214,60 @@
 }
 @media (max-width: 385px) {
   .toolbar:is([data-view="list"], [data-view="grid"]) .fields {
+    gap: 6px;
+  }
+}
+
+/* Khi tìm theo tên, ô tìm và bốn bộ lọc chia sẻ một hàng với nhóm công cụ. */
+@container (min-width: 940px) {
+  .toolbar[data-view="grid"] .fields:has(.search) {
+    max-width: 945px;
+    grid-template-columns: minmax(158px, 270fr) 161fr 154fr 150fr 144fr;
+  }
+  .toolbar[data-view="grid"] .search {
+    grid-column: auto;
+  }
+}
+@container (min-width:940px) and (max-width:1190px) {
+  .toolbar[data-view="grid"]:has(.search) .fields {
+    gap: 7px;
+  }
+  .toolbar[data-view="grid"]:has(.search) [data-field] > button {
+    padding-inline: 8px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  .toolbar[data-view="grid"]:has(.search) .sides button {
+    width: auto;
+    padding-inline: 9px;
+  }
+}
+@container (min-width:720px) and (max-width:939px) {
+  .toolbar[data-view="grid"] .search {
+    grid-column: auto;
+    gap: 7px;
+    padding-inline: 9px;
+  }
+  .toolbar[data-view="grid"]:has(.search) [data-field] > button {
+    padding-inline: 7px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .toolbar[data-view="grid"]:has(.search)
+    [data-field]
+    > button
+    > span:first-child {
+    display: none;
+  }
+  .toolbar[data-view="grid"]:has(.search) .sides {
+    display: none;
+  }
+  .toolbar[data-view="grid"]:has(.search) [data-field="side"] {
+    display: block;
+  }
+  .toolbar[data-view="grid"]:has(.search) .fields {
+    max-width: none;
+    grid-template-columns: minmax(136px, 1.5fr) repeat(5, minmax(0, 1fr));
     gap: 6px;
   }
 }

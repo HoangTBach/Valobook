@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type SyntheticEvent } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import NavigationLink from "../NavigationLink";
 import {
   administration,
   library,
@@ -79,9 +79,10 @@ export default function Sidebar({
       className={s.sidebar}
       aria-label="ValoBook"
       data-mini={collapsed}
+      data-admin={profile.active}
     >
       <div className={s.brandRow}>
-        <Link
+        <NavigationLink
           href="/"
           onClick={onClose}
           className={s.brand}
@@ -95,7 +96,7 @@ export default function Sidebar({
             unoptimized
           />
           <span className={s.label}>ValoBook</span>
-        </Link>
+        </NavigationLink>
         {onClose && (
           <button
             type="button"
@@ -129,16 +130,16 @@ export default function Sidebar({
           {personal.map(row)}
           {!profile.ready && (
             <span className={s.link} data-pending="create" aria-disabled="true">
-              <Icon name="plus" />
-              <span className={s.label}>Thêm lineup</span>
+              <Icon name="grid" />
+              <span className={s.label}>Lineup của tôi</span>
             </span>
           )}
           {profile.role === "creator" && (
             <SidebarItem
-              href={routes.addLineup}
-              label="Thêm lineup"
-              icon="plus"
-              active={path === routes.addLineup}
+              href={routes.admin}
+              label="Lineup của tôi"
+              icon="grid"
+              active={active?.path === routes.admin}
               onSelect={onClose}
             />
           )}

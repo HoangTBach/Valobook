@@ -1,3 +1,5 @@
+import type { Weapon } from "../types/weapon";
+import { aliases as weaponAliases } from "../utils/weapons";
 import type { Lineup } from "@/types/lineup";
 import { routes } from "./routes";
 import { menu } from "./navigation";
@@ -19,61 +21,8 @@ export const quickLinks = [
     link.path === routes.home ? { ...link, label: "Tra cứu lineup" } : link,
   );
 
-// Danh mục gợi ý tìm kiếm chung.
-export const agentNames = [
-  "Astra",
-  "Breach",
-  "Brimstone",
-  "Chamber",
-  "Clove",
-  "Cypher",
-  "Deadlock",
-  "Fade",
-  "Gekko",
-  "Harbor",
-  "Hush",
-  "Iso",
-  "Jett",
-  "KAY/O",
-  "Killjoy",
-  "Miks",
-  "Neon",
-  "Omen",
-  "Phoenix",
-  "Raze",
-  "Reyna",
-  "Sage",
-  "Skye",
-  "Sova",
-  "Tejo",
-  "Veto",
-  "Viper",
-  "Vyse",
-  "Waylay",
-  "Yoru",
-];
-const weaponNames = [
-  "Ares",
-  "Bandit",
-  "Bucky",
-  "Bulldog",
-  "Classic",
-  "Frenzy",
-  "Ghost",
-  "Guardian",
-  "Judge",
-  "Marshal",
-  "Odin",
-  "Operator",
-  "Outlaw",
-  "Phantom",
-  "Sheriff",
-  "Shorty",
-  "Spectre",
-  "Stinger",
-  "Vandal",
-  "Warden",
-];
+import { agents as builtins } from "./abilities";
+export const agentNames = builtins.map((a) => a.agent);
 const aliases: Record<string, string> = {
   brimstone: "brim incendiary",
   sova: "recon bolt",
@@ -81,34 +30,36 @@ const aliases: Record<string, string> = {
   kayo: "kayo zero point",
   operator: "op",
 };
-const agents: SearchItem[] = agentNames.map((label) => {
-  const slug = label.toLowerCase().replace("/", "");
-  return {
-    label,
-    kind: "Đặc vụ",
-    icon: "agents",
-    path: routes.agent(slug),
-    image: "/images/agents/" + slug + ".webp",
-    keywords: aliases[slug],
-  };
-});
-const weapons: SearchItem[] = weaponNames.map((label) => {
-  const slug = label.toLowerCase();
-  return {
-    label,
-    kind: "Vũ khí",
-    icon: "weapons",
-    path: routes.weapon(slug),
-    image: "/images/weapons/" + slug + ".webp",
-    keywords: "súng " + (aliases[slug] ?? ""),
-  };
-});
 export function searchItemsFor(
   lineups: Lineup[],
   admin: boolean,
   maps: MapRecord[],
   mapImage: (slug: string) => string,
+  catalog: import("@/types/agent").Agent[],
+  avatar: (slug: string) => string,
+  arsenal: Weapon[],
+  weaponImage: (image: string) => string,
 ) {
+  const weapons: SearchItem[] = arsenal.map((w) => ({
+    label: w.name,
+    kind: "Vũ khí",
+    icon: "weapons",
+    path: routes.weapon(w.slug),
+    image: weaponImage(w.image),
+    keywords: [w.category, weaponAliases[w.category], aliases[w.slug]].join(
+      " ",
+    ),
+  }));
+  const agents: SearchItem[] = catalog.map((a) => ({
+    label: a.name,
+    kind: "Đặc vụ",
+    icon: "agents",
+    path: routes.agent(a.slug),
+    image: avatar(a.slug),
+    keywords: [aliases[a.slug], a.role, ...a.skills.map((s) => s.skill)].join(
+      " ",
+    ),
+  }));
   const mapLinks: SearchItem[] = maps.map((map) => ({
     label: map.name,
     kind: "Bản đồ",
