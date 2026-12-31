@@ -1,5 +1,7 @@
 import {
+  useCallback,
   useEffect,
+  useSyncExternalStore,
   useId,
   useRef,
   useState,
@@ -15,7 +17,7 @@ import { useMaps } from "@/components/maps/MapProvider";
 import { freePinName, findPoint } from "@/utils/maps";
 import { mapUrl } from "@/lib/supabase/maps";
 import RadarBoard from "@/components/maps/RadarBoard";
-import { stepUrl } from "@/lib/supabase/lineups";
+import { useLineups } from "../lineups/LineupProvider";
 import { chargeLabels, pointAt, stepTitles } from "@/utils/management";
 import type {
   Draft,
@@ -128,46 +130,58 @@ export function GuidePhoto({
   file?: File;
   aim?: boolean;
 }) {
-  const [source, setSource] = useState<{ url: string; ref: File | string }>();
-  const ref = file || step.image;
+  const { photos } = useLineups();
+  // Chỉ tải ảnh bìa gần vùng xem, nhất là danh sách dài bên cạnh minimap.
+  const placeholder = useRef<HTMLSpanElement>(null);
+  const [visible, setVisible] = useState(!cover);
   useEffect(() => {
-    if (!ref) return;
-    let current = true;
-    if (typeof ref === "string") {
-      const refresh = () =>
-        stepUrl(ref)
-          .then((url) => {
-            if (current) setSource({ url, ref });
-          })
-          .catch(() => {
-            if (current) setSource({ url: "", ref });
-          });
-      void refresh();
-      const timer = setInterval(refresh, 3300000);
-      return () => {
-        current = false;
-        clearInterval(timer);
-      };
+    const node = placeholder.current;
+    if (!node || visible) return;
+    if (!window.IntersectionObserver) {
+      const id = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(id);
     }
-    const url = URL.createObjectURL(ref);
-    Promise.resolve().then(() => {
-      if (current) setSource({ url, ref });
-    });
-    return () => {
-      current = false;
-      URL.revokeObjectURL(url);
-    };
-  }, [ref]);
+    const observer = new IntersectionObserver(
+      ([item]) => {
+        if (item.isIntersecting) setVisible(true);
+      },
+      { rootMargin: "200px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [visible]);
+  const ref = visible ? file || step.image : undefined;
+  const local =
+    typeof ref === "string" && /^\/images\/steps\/\d\d-[123]\.png$/.test(ref);
+  const [failed, setFailed] = useState<string>();
+  const subscribe = useCallback(
+    (notify: () => void) =>
+      ref && !local ? photos.subscribe(ref, notify) : () => {},
+    [photos, ref, local],
+  );
+  const url = useSyncExternalStore(
+    subscribe,
+    () => (local ? ref : ref ? photos.read(ref) : undefined),
+    () => undefined,
+  );
+  if (!visible)
+    return (
+      <span
+        ref={placeholder}
+        aria-hidden
+        style={{ position: "absolute", inset: 0 }}
+      />
+    );
   if (!ref) return <span>Chưa có ảnh</span>;
-  if (source?.ref !== ref) return <span>Đang tải ảnh…</span>;
-  if (!source.url) return <span>Không tải được ảnh</span>;
+  if (url === undefined) return <span>Đang tải ảnh…</span>;
+  if (!url || url === failed) return <span>Không tải được ảnh</span>;
   if (cover)
     return (
       <Image
-        src={source.url}
+        src={url}
         fill
         alt=""
-        onError={() => setSource({ ref, url: "" })}
+        onError={() => setFailed(url)}
         unoptimized
         draggable={false}
         style={{ objectFit: "cover" }}
@@ -176,11 +190,13 @@ export function GuidePhoto({
   const pin = step.pin;
   const scale = aim ? magnification(step) : 0;
   return (
-    <span className={s.viewport} key={source.url}>
+    <span className={s.viewport} key={url}>
       <span className={s.surface} data-image-frame="">
         <Image
-          src={source.url}
+          src={url}
           alt="Ảnh hướng dẫn"
+          loading="eager"
+          fetchPriority="high"
           unoptimized
           fill
           draggable={false}
@@ -193,11 +209,11 @@ export function GuidePhoto({
                 String(img.naturalWidth / img.naturalHeight),
               );
           }}
-          onError={() => setSource({ ref, url: "" })}
+          onError={() => setFailed(url)}
         />
         {pin && <span className={s.pin} style={pinStyle(pin)} />}
       </span>
-      {pin && scale > 0 && <AimLens src={source.url} pin={pin} scale={scale} />}
+      {pin && scale > 0 && <AimLens src={url} pin={pin} scale={scale} />}
     </span>
   );
 }

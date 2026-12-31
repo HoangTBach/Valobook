@@ -46,13 +46,15 @@ export async function setRemoved(row: Entry, removed: boolean): Promise<Entry> {
   if (!data) throw new LineupError(concurrency);
   return data as Entry;
 }
-export async function stepUrl(path: string) {
-  if (/^\/images\/steps\/\d\d-[123]\.png$/.test(path)) return path;
+export async function downloadGuide(path: string, signal: AbortSignal) {
+  if (!/^[a-z0-9_-]+\/[a-z0-9-]+\/[a-z0-9_-]+\.(jpe?g|png|webp)$/i.test(path))
+    throw new LineupError("Đường dẫn ảnh không hợp lệ.");
   const { data, error } = await supabase()
     .storage.from(bucket)
-    .createSignedUrl(path, 3600);
-  if (error || !data) throw new LineupError("Không tải được ảnh hướng dẫn.");
-  return data.signedUrl;
+    .download(path, {}, { signal, cache: "no-store" });
+  if (error || !data?.size)
+    throw new LineupError("Không tải được ảnh hướng dẫn.");
+  return data;
 }
 export async function saveEntry(
   draft: Draft,

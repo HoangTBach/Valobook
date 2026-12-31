@@ -14,13 +14,16 @@ import { useMaps } from "@/components/maps/MapProvider";
 import { useProfile } from "@/hooks/useProfile";
 import { configured, supabase } from "@/lib/supabase/client";
 import {
+  downloadGuide,
   fetchEntries,
   setRemoved,
   lineupMessage,
 } from "@/lib/supabase/lineups";
 import type { Entry } from "@/types/management";
+import { GuideImages } from "@/lib/guideImages";
 
 type State = {
+  photos: GuideImages;
   entries: Entry[];
   managed: Entry[];
   managing: boolean;
@@ -42,6 +45,15 @@ export function useLineups() {
 }
 export default function LineupProvider({ children }: { children: ReactNode }) {
   const profile = useProfile();
+  // Tách bộ nhớ ảnh khi đăng nhập, đăng xuất hoặc thay đổi quyền.
+  const { photos, creator } = useMemo(
+    () => ({
+      photos: new GuideImages(downloadGuide),
+      creator: profile.role === "creator" ? profile.uid : "",
+    }),
+    [profile.uid, profile.role],
+  );
+  useEffect(() => () => photos.clear(), [photos]);
   const catalog = useMaps();
   const agents = useAgents();
   const [raw, setEntries] = useState<Entry[]>([]);
@@ -67,7 +79,6 @@ export default function LineupProvider({ children }: { children: ReactNode }) {
         agents.bySlug.get(entry.agentSlug)?.is_active,
     );
   }, [entries, catalog.visible, agents.bySlug]);
-  const creator = profile.role === "creator" ? profile.uid : "";
   const [ownership, setOwnership] = useState<{
     uid: string;
     ids: Set<string>;
@@ -202,6 +213,7 @@ export default function LineupProvider({ children }: { children: ReactNode }) {
   return (
     <Context.Provider
       value={{
+        photos,
         entries,
         managed,
         managing: !!creator && !mine,
